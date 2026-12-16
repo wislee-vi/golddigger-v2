@@ -1,0 +1,81 @@
+--- a/validation/017-unified-research/unified/coordinator.py
++++ b/validation/017-unified-research/unified/coordinator.py
+@@ -140,6 +140,9 @@
+         result = e._settle(p, decision, entry, openings, until)
+         if result.net is None:
+             self.state = replace(self.state, unresolved=True)
++            # Import after coordinator initialization to avoid the 035 adapter cycle.
++            from risk_reconciliation.models import reconcile_unresolved
++            reconcile_unresolved(self, p, result, until)
+         else:
+             self.state = OperatorX.confirm(result.events[-1], self.state)
+         return result
+--- a/validation/021-unified-hardening/hardening/settlement.py
++++ b/validation/021-unified-hardening/hardening/settlement.py
+@@ -296,6 +296,9 @@
+         result = settle(e, p, decision, entry, openings, until)
+         if result.net is None:
+             self.state = replace(self.state, unresolved=True)
++            # Import after coordinator initialization to avoid the 035 adapter cycle.
++            from risk_reconciliation.models import reconcile_unresolved
++            reconcile_unresolved(self, p, result, until)
+         else:
+             self.state = OperatorX.confirm(result.events[-1], self.state)
+             self._check()
+--- a/validation/035-risk-state-reconciliation/risk_reconciliation/models.py
++++ b/validation/035-risk-state-reconciliation/risk_reconciliation/models.py
+@@ -35,33 +35,30 @@
+     return frozen
+ 
+ 
+-class _Reconcile:
+-    def _execute(self, p, decision, openings, until):
+-        result = super()._execute(p, decision, openings, until)
+-        if result.reason != "unresolved":
+-            return result
+-        book, engine = self.book, self.engine
+-        entry, = result.events
+-        c.require(engine.blocked and self.state.unresolved and self.state.opened == entry
+-                  and result.net is None and book.position
+-                  and book.position.state.position == entry.position
+-                  and entry.timestamp <= engine.clock == book.last <= until,
+-                  "unmatched unresolved result")
+-        prior = book.position.state
+-        if prior.status is c.Status.OPEN:
+-            source = digest(["cutoff-v1", book.candidate, p.opportunity_id,
+-                             entry.source_hash, prior.source_hash,
+-                             engine.clock.isoformat(), until.isoformat()])
+-            freeze_cutoff(book, entry.position, engine.clock, source)
+-        # Preserve the original WP04 observation and its source on data gaps.
+-        c.require(book.position.state.status is c.Status.UNRESOLVED
+-                  and not book.mark_valid, "unreconciled exposure")
+-        return result
++def reconcile_unresolved(self, p, result, until):
++    """Run before either coordinator commits, including journal replay."""
++    c.require(result.reason == "unresolved", "unexpected settlement")
++    book, engine = self.book, self.engine
++    entry, = result.events
++    c.require(engine.blocked and self.state.unresolved and self.state.opened == entry
++              and result.net is None and book.position
++              and book.position.state.position == entry.position
++              and entry.timestamp <= engine.clock == book.last <= until,
++              "unmatched unresolved result")
++    prior = book.position.state
++    if prior.status is c.Status.OPEN:
++        source = digest(["cutoff-v1", book.candidate, p.opportunity_id,
++                         entry.source_hash, prior.source_hash,
++                         engine.clock.isoformat(), until.isoformat()])
++        freeze_cutoff(book, entry.position, engine.clock, source)
++    # Preserve the original WP04 observation and its source on data gaps.
++    c.require(book.position.state.status is c.Status.UNRESOLVED
++              and not book.mark_valid, "unreconciled exposure")
+ 
+ 
+-class UnifiedCoordinator(_Reconcile, Unified):
++class UnifiedCoordinator(Unified):
+     """017 with settlement delegated to staged 008."""
+ 
+ 
+-class HardenedCoordinator(_Reconcile, Hardened):
++class HardenedCoordinator(Hardened):
+     """021 with the same transition on first execution and journal replay."""

@@ -1,0 +1,10 @@
+[Unit]
+Description=Socket-only GoldDigger private patterns and paper replay
+[Socket]
+ListenStream=/run/gdv2-my-patterns.sock
+SocketUser=www-data
+SocketGroup=www-data
+SocketMode=0660
+RemoveOnStop=yes
+[Install]
+WantedBy=sockets.target

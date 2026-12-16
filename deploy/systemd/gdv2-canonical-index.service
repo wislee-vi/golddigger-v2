@@ -1,0 +1,26 @@
+[Unit]
+Description=Read-only desk NIFTY one-minute canonical research exporter
+[Service]
+Type=oneshot
+User=gdv2-test
+Group=gdv2-read
+UMask=0027
+ExecStart=/usr/bin/python3 -B /srv/gdv2-canonical-index/canonical.py
+StateDirectory=gdv2-canonical-index
+StateDirectoryMode=0750
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+BindReadOnlyPaths=/var/lib/golddigger/desk-v2/candles:/run/gdv2-canonical-input
+InaccessiblePaths=-/opt -/var/lib/trade-platform -/var/lib/golddigger -/var/lib/dhan-token -/var/lib/docker -/run/docker.sock -/run/dbus/system_bus_socket
+RestrictAddressFamilies=AF_UNIX
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+TimeoutStartSec=30s
+MemoryMax=128M
+CPUQuota=25%

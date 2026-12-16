@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch GoldDigger V2 paper admission during market hours
+[Timer]
+OnCalendar=Mon..Fri *-*-* 09..15:*:00/30 Asia/Kolkata
+AccuracySec=2s
+Unit=gdv2-paper-admission.service
+[Install]
+WantedBy=timers.target

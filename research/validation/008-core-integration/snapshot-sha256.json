@@ -1,0 +1,7 @@
+{
+  "BASELINE-FIX.patch": "d348e10abe20e67c237b6e0c967b4b3b249bc6b672e3bb17e787d28831822d9f",
+  "INTEGRATION-NOTES.md": "8efbf71f48ab8ccebcfb8499f023a05434b37cdb7c862b08f02a70118c42389f",
+  "integration/__init__.py": "3cd66429c5260bd226621ef111514a1d1ba4f15a845006de39f8e898663d74ad",
+  "integration/runner.py": "a75f56f45dc3e6b9e9f8c4f5015764c7b6bdef586d87a0d08fc07ab95fd23edf",
+  "tests/test_integration.py": "11c63dafa0ace22d0313d39766a0ee990d3ac4526829f9195b080baa50b56730"
+}

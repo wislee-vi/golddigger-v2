@@ -1,0 +1,15 @@
+.env
+.env.*
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+__pycache__/
+*.pyc
+*.raw.json
+runtime/
+inputs/
+owner-binding.json
+owner-binding-staged.json
+analog.json

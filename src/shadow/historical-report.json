@@ -1,0 +1,82 @@
+{
+  "action": "WAIT",
+  "candle_policy": "stop_first_plus_adverse_low; no inferred fill if evidence is missing",
+  "decision_authority": false,
+  "development_sessions": 56,
+  "execution_allowed": false,
+  "forward_paper": "optional_for_research_not_run",
+  "independent_holdout": false,
+  "observed_executable_fills": 0,
+  "option_pnl": null,
+  "production_certified": false,
+  "quote_capture": "optional_for_research_not_run",
+  "scope": "historical_research_only",
+  "scores": {
+    "120": {
+      "classical_log_loss": 0.8817267510680388,
+      "evaluation_sessions": 12,
+      "fusion_log_loss": 0.8861049384044974,
+      "lower_log_loss": "classical",
+      "samples": 36
+    },
+    "15": {
+      "classical_log_loss": 0.9202348051575898,
+      "evaluation_sessions": 12,
+      "fusion_log_loss": 0.9227751385476708,
+      "lower_log_loss": "classical",
+      "samples": 288
+    },
+    "30": {
+      "classical_log_loss": 0.9361422451953566,
+      "evaluation_sessions": 12,
+      "fusion_log_loss": 0.955636275848226,
+      "lower_log_loss": "classical",
+      "samples": 144
+    },
+    "5": {
+      "classical_log_loss": 0.9204252463992608,
+      "evaluation_sessions": 12,
+      "fusion_log_loss": 0.9155615385830346,
+      "lower_log_loss": "fusion",
+      "samples": 876
+    },
+    "60": {
+      "classical_log_loss": 0.9443220579945546,
+      "evaluation_sessions": 12,
+      "fusion_log_loss": 0.9415810485150676,
+      "lower_log_loss": "fusion",
+      "samples": 72
+    }
+  },
+  "sources": {
+    "claude_reference": {
+      "count": 2,
+      "executable_quote_evidence": false,
+      "sha256": "47b1d06d1015cb25a643584c15eb9dc6f3a8c1265ce410acbd1cec7da87c87dc",
+      "tier": "synthetic_fixture",
+      "training_eligible": false
+    },
+    "index_candles": {
+      "count": 25945,
+      "executable_quote_evidence": false,
+      "sha256": "bb3ffdc0e4dd7e21f5aa12a5cc38c35858117cdb5c48ca2dc9c6893c5334acb9",
+      "tier": "retrospective",
+      "training_eligible": false
+    },
+    "option_candles": {
+      "count": 146280,
+      "executable_quote_evidence": false,
+      "sha256": "c67ca41ff8015b3c6d1a93333d636159e7e9346828f8202ec76d8ba985320ec8",
+      "tier": "retrospective",
+      "training_eligible": false
+    },
+    "vix_candles": {
+      "count": 25945,
+      "executable_quote_evidence": false,
+      "sha256": "31722ace8b08a22f5be7d6f29e2c8d777c014f224e238aeb07ca52cf77110364",
+      "tier": "retrospective",
+      "training_eligible": false
+    }
+  },
+  "status": "historical_replay_verified"
+}

@@ -1,0 +1,9 @@
+{
+  "WP04-NOTES.md": "926b1669b4b2ad2efc92aa2fbb58bab9a7204728ed239ca9aecea744a37c5a72",
+  "risk/__init__.py": "07fe965f6a7a572515cd3a136eabc73450dfb35d0c082415f902437b06ad1ef4",
+  "risk/little_rat.py": "774d57a43fef0c522993e260558f69f0bfa1715ce4dcf86d1b3ac1d1fc8924ac",
+  "risk/risk.py": "3d0d41e6681ec48ae02a088edeb0c59adda6c7c6d519b5334eced5641758d391",
+  "risk/state.py": "d9b92ae9b8d0f49254cbdee2564f15670b5458455649d7f53c6edb90e89581a4",
+  "tests/test_risk.py": "0f62efac2ec18d6379e04b8463b57dcc60d6ed892f388b5c39d6858e8ee101fd",
+  "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

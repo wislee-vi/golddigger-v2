@@ -1,0 +1,23 @@
+[Unit]
+Description=Finalize fresh paired NIFTY and VIX one-minute replay candles
+After=dhan-readonly.service
+[Service]
+Type=oneshot
+User=gdv2-test
+Group=gdv2-read
+ExecStart=/usr/bin/python3 -B /srv/gdv2-index-replay-cycle/cycle.py
+UMask=0027
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+InaccessiblePaths=-/opt -/var/lib/trade-platform -/var/lib/dhan-token -/var/lib/docker -/run/docker.sock -/run/dbus/system_bus_socket
+ReadWritePaths=/var/lib/gdv2-index-replay-cycle
+MemoryMax=150M
+CPUQuota=45%
+TimeoutStartSec=48s

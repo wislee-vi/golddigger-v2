@@ -1,0 +1,133 @@
+--- a/test_selective.py
++++ b/test_selective.py
+@@ -1,13 +1,118 @@
+-import unittest,selective as a,risk5
++import unittest
++
++import hunter
++import intelligence
++import risk5
++import selective
++
++
++DAY = "2026-11-02"
++PASS = (True, [])
++
++
+ class Test(unittest.TestCase):
+- def setUp(self):
+-  self.s={'side':'CE','delta':.5,'theta':-5,'iv':15,'ltp':250,'risk5_fresh':True,'state':'BUY'};self.p=risk5.plan(250,230,330,65);self.ctx={'trend5m':{'dir':1,'er':.6},'vwap_dist_atr15':.3}
+- def q(self,prior=245,books=[]):return a.qualify(self.s,self.p,self.ctx,prior,books,'2026-11-02')[0]
+- def test_valid(self):self.assertTrue(self.q())
+- def test_wrong_trend(self):self.ctx['trend5m']['dir']=-1;self.assertFalse(self.q())
+- def test_decay(self):self.s['theta']=-20;self.assertFalse(self.q())
+- def test_no_chase(self):self.ctx['vwap_dist_atr15']=2;self.assertFalse(self.q())
+- def test_premium(self):self.assertFalse(self.q(255));self.assertFalse(self.q(None))
+- def test_daily(self):self.assertFalse(self.q(245,[{'date':'2026-11-02','status':'closed'}]))
+- def test_stale(self):self.s['risk5_fresh']=False;self.assertFalse(self.q())
+-if __name__=='__main__':unittest.main()
++    def setUp(self):
++        self.s = dict(side="CE", delta=.5, theta=-5, iv=15, ltp=250,
++                      risk5_fresh=True, state="BUY")
++        self.p = risk5.plan(250, 230, 330, 65)
++        self.assertIsNotNone(self.p)
++        self.ctx = dict(trend5m=dict(dir=1, er=.6), vwap_dist_atr15=.3,
++                        hunter={"CE": dict(eligible=True, route="expansion")})
++        self.assertEqual(self.q(), PASS)
++
++    def q(self, prior=245, books=()):
++        return selective.qualify(self.s, self.p, self.ctx, prior, books, DAY)
++
++    def test_valid(self):
++        evidence = self.ctx.pop("hunter")
++        self.assertEqual(self.q(), (False, ["no_hunter_signal"]))
++        self.ctx["hunter"] = evidence
++        self.assertEqual(self.q(), PASS)
++        evidence["CE"]["eligible"] = False
++        self.assertEqual(self.q(), (False, ["no_hunter_signal"]))
++
++    def test_wrong_trend(self):
++        self.ctx["trend5m"]["dir"] = -1
++        self.assertEqual(self.q(), (False, ["expansion_quality"]))
++
++    def test_decay(self):
++        self.s["theta"] = -20
++        self.assertEqual(self.q(), (False, ["premium_decay_or_data"]))
++
++    def test_stale(self):
++        self.s["risk5_fresh"] = False
++        self.assertEqual(self.q(), (False, ["stale_or_thin"]))
++
++    def test_open(self):
++        book = [dict(date=DAY, side="PE", status="closed")]
++        self.assertEqual(self.q(books=book), PASS)
++        book[0]["status"] = "open"
++        self.assertEqual(self.q(books=book), (False, ["one_position_at_a_time"]))
++
++    def select_side(self, side):
++        sign = 1 if side == "CE" else -1
++        self.s.update(side=side, delta=.5 * sign)
++        self.ctx.update(hunter={side: dict(eligible=True, route="expansion")},
++                        trend5m=dict(dir=sign, er=.6), vwap_dist_atr15=.3 * sign)
++        self.assertEqual(self.q(), PASS)
++        return sign
++
++    def test_daily(self):
++        for side, other in (("CE", "PE"), ("PE", "CE")):
++            with self.subTest(side=side):
++                self.select_side(side)
++                row = dict(date=DAY, side=side, status="closed")
++                self.assertEqual(self.q(books=[row]), PASS)
++                books = [dict(row, id=i) for i in range(5)]
++                books.extend([dict(row, side=other), dict(row, date="2026-10-30")])
++                self.assertEqual(self.q(books=books), PASS)
++                books.append(dict(row, id=5, setup="handover"))
++                self.assertEqual(self.q(books=books), (False, ["six_entries_per_bot"]))
++
++    def test_opposed_distance(self):
++        for side in ("CE", "PE"):
++            with self.subTest(side=side):
++                sign = self.select_side(side)
++                self.ctx["vwap_dist_atr15"] = -.75 * sign
++                self.assertEqual(self.q(), PASS)
++                self.ctx["vwap_dist_atr15"] = -.751 * sign
++                self.assertEqual(self.q(), (False, ["opposed_vwap"]))
++
++    def test_hunter_displacement(self):
++        self.ctx["room_to_ce_wall_atr5"] = 3
++        close = [99] * 10 + [99.2, 99.4, 99.6, 99.8, 100]
++        high = [x + .1 for x in close]
++        low = [x - .1 for x in close]
++        for trough, eligible in ((96, True), (95.99, False)):
++            with self.subTest(trough=trough):
++                low[0] = trough
++                h = hunter.signal_v2(high, low, close, 1, "CE", False, self.ctx)
++                self.assertEqual(h["route"], "continuation")
++                self.assertGreaterEqual(h["score"], 75)
++                self.assertEqual(h["eligible"], eligible)
++                self.ctx["hunter"]["CE"] = h
++                self.assertEqual(self.q(), PASS if eligible else (False, ["no_hunter_signal"]))
++
++    def test_response_flags(self):
++        self.ctx.update(spot=10020, atr5_trend=10)
++        for prior, flags in ((245, []), (250, ["premium_divergence"]),
++                             (255, ["premium_divergence"])):
++            with self.subTest(prior=prior):
++                _, observed = intelligence.quality(self.s, self.ctx, prior, 10000)
++                self.assertEqual(observed, flags)
++                self.s["premium_flags"] = observed
++                self.assertEqual(self.q(prior), (not flags, flags))
++
++    # Unresolved legacy expectations remain active and independently visible.
++    def test_no_chase(self):
++        self.ctx["vwap_dist_atr15"] = 2
++        self.assertFalse(self.q()[0])
++
++    def test_premium(self):
++        for prior in (255, None):
++            with self.subTest(prior=prior):
++                self.assertFalse(self.q(prior)[0])
++
++
++if __name__ == "__main__":
++    unittest.main()

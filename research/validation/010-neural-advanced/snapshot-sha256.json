@@ -1,0 +1,8 @@
+{
+  "ADVANCED-NOTES.md": "faff41d62b0a3ae59ba4821c6969abde18c538ce0cfc1471d0dd5f6d6930df9f",
+  "neural_advanced/__init__.py": "6e2b2f0aee6783a70ac08fb3ebc69ab268d407360a4cb60a6a27fd4b1c82752a",
+  "neural_advanced/calibration.py": "a9103ecd3a3e845b7b5ade012f8418165886fc8901315d4d310890390b1888bf",
+  "neural_advanced/drift.py": "29a234fff8a3f5ae5890cc7c1c1586197cd3d261feb0b916239169fbbd926b78",
+  "neural_advanced/ensemble.py": "59abc438e5ee0f6655aca321a406004a59219df54bc51c2009a756ab93cc7690",
+  "tests/test_neural_advanced.py": "96f8111df99b4b854eceeaeda8d3b6d22217aff3b3b93fc6a8a41c22082fc038"
+}

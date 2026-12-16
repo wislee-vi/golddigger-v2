@@ -1,0 +1,499 @@
+{
+  "brief": "inputs/OPUS-BRIEF-extracted.txt",
+  "certification": "NOT_CERTIFIED",
+  "gates": {
+    "G01": {
+      "brief_line": 919,
+      "gap": "Selective disputes and cutoff regression remain red",
+      "requirement": "Unit, integration, causality, execution and operations regression passed",
+      "sources": [
+        "validation/014-policy-regression/POLICY-REVIEW.md",
+        "validation/026-risk-stress/RISK-STRESS.md"
+      ],
+      "status": "NOT_MET"
+    },
+    "G02": {
+      "brief_line": 921,
+      "gap": "Original vintage, expiry identity and continuous held quotes unverified",
+      "requirement": "Data provenance, completeness, timestamps, expiry/strike/lot identity validated",
+      "sources": [
+        "validation/022-options-diagnostic/OPTIONS-DIAGNOSTIC.md",
+        "validation/027-execution-reconciliation/RECONCILIATION.md"
+      ],
+      "status": "NOT_MET"
+    },
+    "G03": {
+      "brief_line": 923,
+      "gap": "Need end-to-end availability, purge and leakage audit",
+      "requirement": "No known look-ahead or train/test leakage; reproducible manifest",
+      "sources": [
+        "validation/019-market-intelligence/MARKET-INTELLIGENCE-NOTES.md",
+        "validation/023-model-validation/MODEL-VALIDATION.md"
+      ],
+      "status": "UNTESTED"
+    },
+    "G04": {
+      "brief_line": 925,
+      "gap": "No independent stateful net sample with uncertainty",
+      "requirement": "Positive net expectancy in independent stateful evaluation; adequate sample and uncertainty",
+      "sources": [
+        "validation/022-options-diagnostic/OPTIONS-DIAGNOSTIC.md",
+        "validation/023-model-validation/MODEL-VALIDATION.md"
+      ],
+      "status": "UNTESTED"
+    },
+    "G05": {
+      "brief_line": 927,
+      "gap": "Previously inspected dates cannot serve as final holdout",
+      "requirement": "Chronological independent holdout, no tuning on final holdout",
+      "sources": [
+        "validation/018-index-evaluation/INDEX-EVALUATION.md",
+        "validation/023-model-validation/MODEL-VALIDATION.md"
+      ],
+      "status": "NOT_MET"
+    },
+    "G06": {
+      "brief_line": 929,
+      "gap": "Need matched spread, delay, gap and cost stress",
+      "requirement": "Acceptable cost/latency stress, explicit spread and execution limitations",
+      "sources": [
+        "validation/022-options-diagnostic/OPTIONS-DIAGNOSTIC.md",
+        "validation/027-execution-reconciliation/RECONCILIATION.md"
+      ],
+      "status": "UNTESTED"
+    },
+    "G07": {
+      "brief_line": 931,
+      "gap": "Need all planned lots, budgets, exposures and realized gap ledger",
+      "requirement": "100% planned-risk, whole-lot and exposure compliance; report realized breaches/gaps",
+      "sources": [
+        "validation/026-risk-stress/RISK-STRESS.md"
+      ],
+      "status": "UNTESTED"
+    },
+    "G08": {
+      "brief_line": 933,
+      "gap": "Need concentration and largest-winner removal on eligible ledger",
+      "requirement": "No excessive dependence on single winner; report concentration and largest-winner removal",
+      "sources": [
+        "validation/022-options-diagnostic/OPTIONS-DIAGNOSTIC.md"
+      ],
+      "status": "UNTESTED"
+    },
+    "G09": {
+      "brief_line": 935,
+      "gap": "No verified forward session ledger",
+      "requirement": "At least 30 forward paper sessions (more if insufficient evidence)",
+      "sources": [],
+      "status": "UNTESTED"
+    },
+    "G10": {
+      "brief_line": 937,
+      "gap": "No reconciled forward trade ledger",
+      "requirement": "At least 50 reconciled forward paper trades (not a forced trade quota)",
+      "sources": [],
+      "status": "UNTESTED"
+    },
+    "G11": {
+      "brief_line": 939,
+      "gap": "Reconciliation failed and system recovery remains undemonstrated",
+      "requirement": "Tested reconciliation, kill switch, health checks, backup, restart and rollback",
+      "sources": [
+        "validation/015-operations/OPERATIONS-NOTES.md",
+        "validation/017-unified-research/UNIFIED-NOTES.md",
+        "validation/021-unified-hardening/HARDENING-NOTES.md",
+        "validation/026-risk-stress/RISK-STRESS.md"
+      ],
+      "status": "NOT_MET"
+    },
+    "G12": {
+      "brief_line": 941,
+      "gap": "Research authorization only",
+      "requirement": "Explicit approval for production promotion; live order permissions unchanged",
+      "sources": [],
+      "status": "NOT_MET"
+    },
+    "G13": {
+      "brief_line": 1226,
+      "gap": "No integrated absent/failure byte comparison",
+      "requirement": "OIL absent or failing leaves all trade ledgers, risk decisions and metrics byte-identical (fail-open proven)",
+      "sources": [
+        "validation/024-advisory-compliance/ADVISORY-REVIEW.md"
+      ],
+      "status": "UNTESTED"
+    },
+    "G14": {
+      "brief_line": 1228,
+      "gap": "No complete concern dispositions and independent decision audit",
+      "requirement": "Every Opus concern on a candidate has a recorded resolution; no candidate approved on Opus's say-so",
+      "sources": [
+        "validation/024-advisory-compliance/ADVISORY-REVIEW.md"
+      ],
+      "status": "UNTESTED"
+    },
+    "G15": {
+      "brief_line": 1230,
+      "gap": "No forward flag cohort, lift uncertainty or independent approval",
+      "requirement": "Before any shadow flag is used even as abstain/tighten-only: ≥30 forward sessions of recorded flags, precision/lift measured against base rate with uncertainty, independent approval; otherwise it stays shadow",
+      "sources": [
+        "validation/024-advisory-compliance/ADVISORY-REVIEW.md"
+      ],
+      "status": "UNTESTED"
+    }
+  },
+  "models": {
+    "ML01": {
+      "brief_line": 523,
+      "comparison": "fidelity vs logistic",
+      "evidence": {
+        "accepted": false,
+        "code_present": true,
+        "empirically_validated": false,
+        "integrated": false,
+        "observed_data_tested": false,
+        "synthetic_tested": true
+      },
+      "method": "Simple thresholds, HMM, LightGBM",
+      "missing": "mature regime labels and stability by session",
+      "name": "Market regime",
+      "quantum_requirement": "regime: fidelity kernel classifier",
+      "run": "29",
+      "stage": "Core"
+    },
+    "ML02": {
+      "brief_line": 525,
+      "comparison": "fidelity vs RBF SVC",
+      "evidence": {
+        "accepted": false,
+        "code_present": true,
+        "empirically_validated": false,
+        "integrated": false,
+        "observed_data_tested": false,
+        "synthetic_tested": true
+      },
+      "method": "Logistic baseline, XGBoost",
+      "missing": "CE opportunities including rejections and net barriers",
+      "name": "Big Bull",
+      "quantum_requirement": "bull: quantum kernel SVC",
+      "run": "29",
+      "stage": "Core entry family"
+    },
+    "ML03": {
+      "brief_line": 527,
+      "comparison": "fidelity vs RBF",
+      "evidence": {
+        "accepted": false,
+        "code_present": true,
+        "empirically_validated": false,
+        "integrated": false,
+        "observed_data_tested": false,
+        "synthetic_tested": true
+      },
+      "method": "Logistic baseline, LightGBM",
+      "missing": "PE cohorts and confirmation coverage",
+      "name": "Big Bear",
+      "quantum_requirement": "bear: quantum kernel SVC",
+      "run": "30",
+      "stage": "Core entry family"
+    },
+    "ML04": {
+      "brief_line": 529,
+      "comparison": "mapped vs plain CUSUM",
+      "evidence": {
+        "accepted": false,
+        "code_present": true,
+        "empirically_validated": false,
+        "integrated": false,
+        "observed_data_tested": false,
+        "synthetic_tested": true
+      },
+      "method": "Causal change-point detection, calibrated classifier",
+      "missing": "separate exit and opposite-entry outcomes",
+      "name": "Reversal Star",
+      "quantum_requirement": "handover: quantum feature map plus causal change-point classifier",
+      "run": "30",
+      "stage": "Core handover"
+    },
+    "ML05": {
+      "brief_line": 531,
+      "comparison": "fidelity kernel vs linear logistic",
+      "evidence": {
+        "accepted": false,
+        "code_present": true,
+        "empirically_validated": false,
+        "integrated": false,
+        "observed_data_tested": false,
+        "synthetic_tested": true
+      },
+      "method": "Meta-labeling",
+      "missing": "timestamped eligible and rejected decisions",
+      "name": "Entry validator",
+      "quantum_requirement": "entry: quantum meta-label classifier",
+      "run": "31",
+      "stage": "After baseline"
+    },
+    "ML06": {
+      "brief_line": 533,
+      "comparison": "QUBO vs enumeration",
+      "evidence": {
+        "accepted": false,
+        "code_present": true,
+        "empirically_validated": false,
+        "integrated": false,
+        "observed_data_tested": false,
+        "synthetic_tested": true
+      },
+      "method": "Cost-aware ranking",
+      "missing": "simultaneous eligible chain and executable costs",
+      "name": "Strike intelligence",
+      "quantum_requirement": "strike: QUBO with exact/classical enumeration baseline",
+      "run": "31",
+      "stage": "Later"
+    },
+    "ML07": {
+      "brief_line": 535,
+      "comparison": "fidelity vs RBF ridge",
+      "evidence": {
+        "accepted": false,
+        "code_present": true,
+        "empirically_validated": false,
+        "integrated": false,
+        "observed_data_tested": false,
+        "synthetic_tested": true
+      },
+      "method": "Gradient boosting",
+      "missing": "independent IV vintages and exact premium paths",
+      "name": "Premium intelligence",
+      "quantum_requirement": "premium: quantum kernel regression",
+      "run": "32",
+      "stage": "Later"
+    },
+    "ML08": {
+      "brief_line": 537,
+      "comparison": "mapped vs classical quantiles",
+      "evidence": {
+        "accepted": false,
+        "code_present": true,
+        "empirically_validated": false,
+        "integrated": false,
+        "observed_data_tested": false,
+        "synthetic_tested": true
+      },
+      "method": "Quantile regression / giveback classifier",
+      "missing": "action paths beyond fixed-horizon giveback proxy",
+      "name": "Profit Guardian",
+      "quantum_requirement": "exit: quantum feature map plus quantile regression",
+      "run": "32",
+      "stage": "Core exit"
+    },
+    "ML09": {
+      "brief_line": 539,
+      "comparison": "weighted vs ordinary Kaplan-Meier",
+      "evidence": {
+        "accepted": false,
+        "code_present": true,
+        "empirically_validated": false,
+        "integrated": false,
+        "observed_data_tested": false,
+        "synthetic_tested": true
+      },
+      "method": "Survival analysis",
+      "missing": "duration endpoints and censoring provenance",
+      "name": "Duration intelligence",
+      "quantum_requirement": "duration: quantum features plus survival model",
+      "run": "33",
+      "stage": "Later"
+    },
+    "ML10": {
+      "brief_line": 541,
+      "comparison": "projector vs Euclidean medoids",
+      "evidence": {
+        "accepted": false,
+        "code_present": true,
+        "empirically_validated": false,
+        "integrated": false,
+        "observed_data_tested": false,
+        "synthetic_tested": true
+      },
+      "method": "Taxonomy, clustering/classification",
+      "missing": "adjudicated errors and unknown cases",
+      "name": "Mistake intelligence",
+      "quantum_requirement": "mistakes: quantum kernel clustering",
+      "run": "33",
+      "stage": "Later"
+    },
+    "ML11": {
+      "brief_line": 543,
+      "comparison": "held-out temperature scaling of paired scores",
+      "evidence": {
+        "accepted": false,
+        "code_present": true,
+        "empirically_validated": false,
+        "integrated": false,
+        "observed_data_tested": false,
+        "synthetic_tested": true
+      },
+      "method": "Calibration, uncertainty and abstention",
+      "missing": "reliability and abstention under drift",
+      "name": "Confidence Guardian",
+      "quantum_requirement": "confidence: calibrate quantum predictions using classical held-out calibration",
+      "run": "34",
+      "stage": "Cross-cutting"
+    },
+    "ML12": {
+      "brief_line": 545,
+      "comparison": "annealing vs random search",
+      "evidence": {
+        "accepted": false,
+        "code_present": true,
+        "empirically_validated": false,
+        "integrated": false,
+        "observed_data_tested": false,
+        "synthetic_tested": true
+      },
+      "method": "Drift detection, controlled retraining",
+      "missing": "fresh post-selection evaluation under equal budgets",
+      "name": "Adaptive learning",
+      "quantum_requirement": "adaptation: quantum-inspired annealing with equal-budget classical optimizer. QUBO and annealing are optimization, not proof of quantum computing. Hybrid components must be labeled accurately",
+      "run": "34",
+      "stage": "Later"
+    }
+  },
+  "notes": {
+    "14": "validation/014-policy-regression/POLICY-REVIEW.md",
+    "15": "validation/015-operations/OPERATIONS-NOTES.md",
+    "17": "validation/017-unified-research/UNIFIED-NOTES.md",
+    "18": "validation/018-index-evaluation/INDEX-EVALUATION.md",
+    "19": "validation/019-market-intelligence/MARKET-INTELLIGENCE-NOTES.md",
+    "21": "validation/021-unified-hardening/HARDENING-NOTES.md",
+    "22": "validation/022-options-diagnostic/OPTIONS-DIAGNOSTIC.md",
+    "23": "validation/023-model-validation/MODEL-VALIDATION.md",
+    "24": "validation/024-advisory-compliance/ADVISORY-REVIEW.md",
+    "26": "validation/026-risk-stress/RISK-STRESS.md",
+    "27": "validation/027-execution-reconciliation/RECONCILIATION.md",
+    "28": "validation/028-quantum-math-review/QUANTUM-REVIEW.md",
+    "29": "validation/029-ml01-02-regime-bull/ML01-02-NOTES.md",
+    "30": "validation/030-ml03-04-bear-handover/ML03-04-NOTES.md",
+    "31": "validation/031-ml05-06-entry-strike/ML05-06-NOTES.md",
+    "32": "validation/032-ml07-08-premium-exit/ML07-08-NOTES.md",
+    "33": "validation/033-ml09-10-duration-mistakes/ML09-10-NOTES.md",
+    "34": "validation/034-ml11-12-confidence-adaptation/ML11-12-NOTES.md"
+  },
+  "quantum_source": "inputs/QUANTUM-ML.md#L3",
+  "runs": {
+    "29": {
+      "files": [
+        "validation/029-ml01-02-regime-bull/ml_regime_bull/models.py",
+        "validation/029-ml01-02-regime-bull/ml_regime_bull/__init__.py",
+        "validation/029-ml01-02-regime-bull/tests/test_ml_regime_bull.py"
+      ],
+      "independent_synthetic_passes": 9,
+      "note": "validation/029-ml01-02-regime-bull/ML01-02-NOTES.md"
+    },
+    "30": {
+      "files": [
+        "validation/030-ml03-04-bear-handover/ml_bear_handover/models.py",
+        "validation/030-ml03-04-bear-handover/ml_bear_handover/__init__.py",
+        "validation/030-ml03-04-bear-handover/tests/test_ml_bear_handover.py"
+      ],
+      "independent_synthetic_passes": 8,
+      "note": "validation/030-ml03-04-bear-handover/ML03-04-NOTES.md"
+    },
+    "31": {
+      "files": [
+        "validation/031-ml05-06-entry-strike/ml_entry_strike/models.py",
+        "validation/031-ml05-06-entry-strike/ml_entry_strike/__init__.py",
+        "validation/031-ml05-06-entry-strike/tests/test_ml_entry_strike.py"
+      ],
+      "independent_synthetic_passes": 10,
+      "note": "validation/031-ml05-06-entry-strike/ML05-06-NOTES.md"
+    },
+    "32": {
+      "files": [
+        "validation/032-ml07-08-premium-exit/ml_premium_exit/models.py",
+        "validation/032-ml07-08-premium-exit/ml_premium_exit/__init__.py",
+        "validation/032-ml07-08-premium-exit/tests/test_ml_premium_exit.py"
+      ],
+      "independent_synthetic_passes": 7,
+      "note": "validation/032-ml07-08-premium-exit/ML07-08-NOTES.md"
+    },
+    "33": {
+      "files": [
+        "validation/033-ml09-10-duration-mistakes/ml_duration_mistakes/models.py",
+        "validation/033-ml09-10-duration-mistakes/ml_duration_mistakes/__init__.py",
+        "validation/033-ml09-10-duration-mistakes/tests/test_ml_duration_mistakes.py"
+      ],
+      "independent_synthetic_passes": 8,
+      "note": "validation/033-ml09-10-duration-mistakes/ML09-10-NOTES.md"
+    },
+    "34": {
+      "files": [
+        "validation/034-ml11-12-confidence-adaptation/ml_confidence_adaptation/models.py",
+        "validation/034-ml11-12-confidence-adaptation/ml_confidence_adaptation/__init__.py",
+        "validation/034-ml11-12-confidence-adaptation/tests/test_ml_confidence_adaptation.py"
+      ],
+      "independent_synthetic_passes": 8,
+      "note": "validation/034-ml11-12-confidence-adaptation/ML11-12-NOTES.md"
+    }
+  },
+  "scope": "GD-001–GD-019 research only",
+  "sha256": {
+    "inputs/AUTONOMOUS-MARKET-INTELLIGENCE.md": "d9d208fad7f43110692a5bf17056100a74889bc9159749e4a633cd44d6bb1f2b",
+    "inputs/DATA-ANALYSIS-QA.md": "0941e5d7e3581cd7fde11d3779106d1fda8d93f7af145a6698c2d1d6bf137be3",
+    "inputs/DATA-SCOPE-DECISION.md": "d76731f79fbaaeef6fc64b12d00485e18d712d7d36d140b82e1faec1f935c70d",
+    "inputs/DIRECTIONAL-INTELLIGENCE.md": "1cec6690361eca89ef2d44442083f76d904c8dd43d8ed23b79c61f1fe76c7e4c",
+    "inputs/DYNAMIC-DECISION.md": "b93557d0a5f25bac4c8633446930f75c02fccf4b9625c17e76682426d65291c7",
+    "inputs/EXPONENTIAL-LEARNING.md": "c2c95db175b8bf9f8a49489477c9e286bd2de2c3df2874d96e841acaac699f37",
+    "inputs/FAIR-VALUE-FORWARD-VISION.md": "cc2965f5d9adbbfd8b1b340bceca631be6e5c6d2fd7b396bc4afa04cc89277f2",
+    "inputs/MILESTONES.md": "ec075e8c67ef7f854626962812e359e4de231f6401b25eb7767a732774b4555e",
+    "inputs/OPUS-BRIEF-extracted.txt": "a95156fec34fd8cf9d49ae4245bf3e04ce4f7f785ecd60d9a835c7e804322774",
+    "inputs/PATTERN-INTELLIGENCE.md": "2208f9eba49d65273851260c32d7c2349fde00c7d85240b6fc0a8246d1543e68",
+    "inputs/QUANTUM-ML.md": "3691fa7bafa0a4a5e5a91dec5d674e106ceeb08dea92296586fc03eb1e8c22a4",
+    "inputs/SELF-SUFFICIENT-NEURAL.md": "eb9dde199236b60676650d22c3f543c11c32a0cdb4ee75a369b8900d3779e921",
+    "inputs/UNIFIED-ML-MEMORY.md": "af26006af322b269e1382be12cb39c227dfa75c96e600d4d0a3a68f427a285bf",
+    "inputs/WHAT-IF-MATHEMATICS.md": "2d73800f10f69c3e16739c14950b7e080a96179d54f83af469cac990b3b7ee3d",
+    "validation/014-policy-regression/POLICY-REVIEW.md": "a7a141ef8fcc5d4769eb15c832b1af09ddc25d52d2bfdedcc65507db7c7f1666",
+    "validation/015-operations/OPERATIONS-NOTES.md": "45d8d5e9ca3188fb34b0434ad532c0c4ef66c0332525f150560ca09cc2ebb54c",
+    "validation/017-unified-research/UNIFIED-NOTES.md": "17b2efcca53ef2513e5ac9624460e45ebc1f91c7b5619bbbf183e6bcf31e977c",
+    "validation/018-index-evaluation/INDEX-EVALUATION.md": "c5ab363fa7fb68cd23b5167bed80c2c62372177f55b4a375e4b461e810328483",
+    "validation/019-market-intelligence/MARKET-INTELLIGENCE-NOTES.md": "74b196e8c5d259f9f98a32a09a97937d6c29aa815818ac6bdb6b81ddd2251dd1",
+    "validation/021-unified-hardening/HARDENING-NOTES.md": "6881af70de01cb890b346c83b4063a0b7290696aa9583e42e629ed352224379c",
+    "validation/022-options-diagnostic/OPTIONS-DIAGNOSTIC.md": "a9334596de3bb3c2ab839a79452abfe11a9ea45d858ae12bb01ecb92f6e29da1",
+    "validation/023-model-validation/MODEL-VALIDATION.md": "1fbc678f44ac14e588c4a7d222a22378b0c11e5f8b63a46146cf239184bea183",
+    "validation/024-advisory-compliance/ADVISORY-REVIEW.md": "80dc56b6a5400cfb9c44465e220d1da536f8a9301a3ea80b2f0d402ffbc5257a",
+    "validation/026-risk-stress/RISK-STRESS.md": "6065355c9eaf1fe76ce7041faa1cbcf29bb91f676caf98f4b963ecbf8ccd99d3",
+    "validation/026-risk-stress/tests/test_risk_stress.py": "cf0507d7b1d1e9bd8ca75ccbea6ab1beabaf996b9fe30da522ad448ca9d6a1e9",
+    "validation/027-execution-reconciliation/RECONCILIATION.md": "03c6a01d1798df65cad61854beba493ea2a51fb143fb75c31b78c9d3710a990e",
+    "validation/028-quantum-math-review/QUANTUM-REVIEW.md": "da8684c13fc21b150e2c30701a24a8388c1d8f437a45d3b2f8cdeec3c21b2191",
+    "validation/029-ml01-02-regime-bull/ML01-02-NOTES.md": "eca767cad66f64f6490c3c4fb10be0e0595a3af020aefed44692c41c28819206",
+    "validation/029-ml01-02-regime-bull/ml_regime_bull/__init__.py": "8ba1e68ba1bc4e4bfc3950f87538f7659250ac943347fb3b8b3389701704b96d",
+    "validation/029-ml01-02-regime-bull/ml_regime_bull/models.py": "f8714613975418207caa6140f68f016bab33ece05c44052a2f9515daf5fc221b",
+    "validation/029-ml01-02-regime-bull/tests/test_ml_regime_bull.py": "a92308a2646c1a61053078220fd0a881390d73dc6c55cc16c0b20c1c004135cf",
+    "validation/030-ml03-04-bear-handover/ML03-04-NOTES.md": "fc6e23c2bf78b09e5d0d3e41d66ecce0ab22c5e21f4503592b86bfdfdaab73c7",
+    "validation/030-ml03-04-bear-handover/ml_bear_handover/__init__.py": "0ee8f9f8c5f3f4791dd89e7ee8e356e49585c7041bcb5edcfa98c61d491d8532",
+    "validation/030-ml03-04-bear-handover/ml_bear_handover/models.py": "754be24594c9e0de6cc23b7ca60cb189ee88d4855be6c1b6a1c2124940ab001e",
+    "validation/030-ml03-04-bear-handover/tests/test_ml_bear_handover.py": "8d08eff9495e01780a9f4184363bc9bdec54f1a7ad2932f99b279e5d882116a2",
+    "validation/031-ml05-06-entry-strike/ML05-06-NOTES.md": "d54b1ee303337009f0f2eb538c393f56f218f4a141607355f59ed093cbf5d949",
+    "validation/031-ml05-06-entry-strike/ml_entry_strike/__init__.py": "f3270f68f271a7815bd8cef8c74da6aa73da418a85ca05118ecc14b8b2f4da84",
+    "validation/031-ml05-06-entry-strike/ml_entry_strike/models.py": "4cb55c01e47f46af99e0b420b84d327879ce76a2f94af0ca7289749c44a37757",
+    "validation/031-ml05-06-entry-strike/tests/test_ml_entry_strike.py": "254f29f11760a20524ce55222a3e37825a1da97c9bce916249065563a761188a",
+    "validation/032-ml07-08-premium-exit/ML07-08-NOTES.md": "62288d7309d5030244250b5066ac0d7c34f7c11c56af91194fde586fdfe1caf1",
+    "validation/032-ml07-08-premium-exit/ml_premium_exit/__init__.py": "c1fc3eda027298bda5b063449462a5f46eeb4bf8d454bd7c42c39a53ab2c0d7c",
+    "validation/032-ml07-08-premium-exit/ml_premium_exit/models.py": "76e3a412e1102fa45eb4fea1ae7438dd8eaf85b1cd2b623bda88d392df859326",
+    "validation/032-ml07-08-premium-exit/tests/test_ml_premium_exit.py": "bd2e16a2429023958d53282cdd12ee70d2c35ea541cb4dfbd2d976aaaede0899",
+    "validation/033-ml09-10-duration-mistakes/ML09-10-NOTES.md": "82a6772d23b0e7ff01f4a7b3bc541261bf1e1b2cfa072e49106972bfc83977a2",
+    "validation/033-ml09-10-duration-mistakes/ml_duration_mistakes/__init__.py": "eed345e0b7b80fda68a5d5d68b6bf1b31385ddac6e4b28e2334af9b1cbe1ed7c",
+    "validation/033-ml09-10-duration-mistakes/ml_duration_mistakes/models.py": "86e1bfddf989eb672a358fbcd40ca93f841c7e0788d3d1164c719db019b946be",
+    "validation/033-ml09-10-duration-mistakes/tests/test_ml_duration_mistakes.py": "81cb7891553a9fd51c0ce464b376d8c189b4f38dea28108753f5ca89d62b864c",
+    "validation/034-ml11-12-confidence-adaptation/ML11-12-NOTES.md": "9029a76c0c73412aaebd79da8e34639acfb14a6c2fd6aa07c5679148ea71fd5a",
+    "validation/034-ml11-12-confidence-adaptation/ml_confidence_adaptation/__init__.py": "b471b74dc8f253a0650f2c2d63c816fdfc5dbcdac0799fbe309efd0e8d20e0d1",
+    "validation/034-ml11-12-confidence-adaptation/ml_confidence_adaptation/models.py": "0bcd19fabd0ae5f0c5d564d06fbb6ddfd945c835e38d61fd57252d0c8dfc828a",
+    "validation/034-ml11-12-confidence-adaptation/tests/test_ml_confidence_adaptation.py": "95f984ead200d95fd99975348e6d8ddb4a71159a46a02679dee4d021ad256eff"
+  },
+  "wp09_dependencies": [
+    "WP02",
+    "WP03",
+    "WP07",
+    "WP08"
+  ]
+}

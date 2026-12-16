@@ -1,0 +1,593 @@
+--- a/index.html
++++ b/index.html
+@@ -630,7 +630,31 @@
+ .tcsel{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.tcsel button{font-size:11.5px}
+ @media(max-width:700px){.cmp{grid-template-columns:1fr}}
+ </style>
+-</head>
++<style id="gdv2-ui-style">
++.gdv2-horizons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:7px 0}
++.gdv2-horizon{min-height:44px;display:grid;place-items:center;padding:4px 2px;justify-content:center;gap:3px;font:inherit}
++.gdv2-horizon span{font-size:11px;text-transform:capitalize;white-space:normal}
++.gdv2-horizon[aria-pressed="true"]{border-color:var(--accent)}
++.gdv2-bots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
++.gdv2-bot{border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;overflow-wrap:anywhere}
++.gdv2-drawer summary{cursor:pointer;padding:8px 0}.gdv2-drawer p{white-space:normal;margin:5px 0}
++@media(max-width:345px){.gdv2-horizons{gap:3px}.gdv2-horizon span{font-size:10px}}
++</style>
++<style id="gdv2-chat-style">
++.gdv2-chat-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px 8px;border-top:1px solid var(--line);background:var(--panel)}
++.gdv2-chat-note{grid-column:1/-1;font-size:11px;color:var(--muted)}
++.gdv2-chat-chip{min-height:32px;padding:4px 4px;text-align:center;white-space:normal;line-height:1.15}
++.gdv2-chat-chip:focus-visible{outline:2px solid var(--accent)}
++.gdv2-chat-actions[aria-busy="true"] .gdv2-chat-chip{opacity:.7}
++@media(max-width:350px){.gdv2-chat-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
++</style><style id="gdv2-work-style">.gdv2-workspace{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}.gdv2-worktabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.gdv2-worktabs button{min-height:36px}.gdv2-worktabs button[aria-pressed=true]{border-color:var(--accent)}.gdv2-workfacts{display:flex;flex-wrap:wrap;gap:8px 14px}.gdv2-workspace svg{display:block;width:100%;max-width:520px;font-size:12px}.gdv2-workspace input[type=range]{display:block;width:min(100%,360px);accent-color:var(--accent)}.gdv2-workspace p{white-space:normal}</style><style id="gdv2-crosshair-style">
++.gdv2-cross-read{position:sticky;left:0;width:min(100%,calc(100vw - 56px));padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow-wrap:anywhere}
++.gdv2-cross-controls{display:flex;align-items:center;gap:4px}.gdv2-cross-controls strong{margin-right:auto;font-variant-numeric:tabular-nums}.gdv2-cross-controls button{min-width:38px;min-height:36px}
++.gdv2-crossplot:focus-visible{outline:2px solid var(--ce);outline-offset:-2px}
++.gdv2-crossplot{touch-action:pan-x pan-y;cursor:crosshair}.gdv2-crossplot svg{pointer-events:none}
++.gdv2-cross-line{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:3 3;vector-effect:non-scaling-stroke;pointer-events:none}
++@media(max-width:600px){.gdv2-crosshair,.gdv2-crossplot{min-width:660px}}
++</style></head>
+ <body>
+ <div class="wrap">
+   <div class="l1" id="l1">
+@@ -1959,7 +1983,7 @@
+  return gc(title,desc,'<div class="gbars">'+body+'</div>',o.extra||'');
+ }
+ const deskGraph={rows:[],stamp:0,request:null,date:'',asked:'',message:'Loading the session timeline…'};
+-const deskGraphTabs=new Set(['status','rev','sig']);
++const deskGraphTabs=new Set(['status','rev','sig','brain']);
+ function deskGraphDay(){const a=String(D?.asof||D?.snapshot_at||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(a)?a:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+ function parseDeskGraphCSV(csv){const lines=csv.trim().split(/\r?\n/),fields=lines.shift().replace(/^\uFEFF/,'').split(','),oc=fields.indexOf('open'), cols=['time','close','vwap',...['1','3','5','15','30'].map(n=>'trend_'+n+'m')].map(k=>fields.indexOf(k));
+  if(cols[0]<0||cols[1]<0)return [];
+@@ -1986,7 +2010,81 @@
+ 
+ const hh=s=>{const m=String(s||'').match(/(?:^|[T ])(\d{2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):null};
+ const gState={u:['UP','g',vp.good],d:['DOWN','r',vp.bad],f:['RANGE','a',vp.mid]};
+-function chartSession(title,events=[],tracks=false){
++/* gdv2-linked-crosshair: local replay cursor for the GoldDigger timeline. */
++let gdv2CrossModel=null,gdv2CrossSelected=null;
++function gdv2ClosestBar(xs,x){
++ if(!xs.length||!Number.isFinite(x))return 0;
++ let lo=0,hi=xs.length-1;
++ while(lo<hi){const a=(lo+hi)>>1;if(xs[a]<x)lo=a+1;else hi=a}
++ return lo>0&&x-xs[lo-1]<=xs[lo]-x?lo-1:lo;
++}
++function gdv2CrossInfo(m,i){
++ const z=m.rows[i], t=String(z[0]), states={u:"Up",d:"Down",f:"Range"};
++ const trend=[1,3,5,15,30].map((h,k)=>h+"m "+(states[z[k+3]]||"not recorded")).join(" · ");
++ const e=m.events.get(m.mins[i])||[];
++ return {label:t+" IST",index:"NIFTY "+f2(z[1]),trend,events:e.length?e.join(" · "):"No recorded event at this minute."};
++}
++function gdv2CrossSelect(root,i){
++ const m=gdv2CrossModel;if(!m||!root?.isConnected||root.dataset.version!==m.version)return;
++ i=Math.max(0,Math.min(m.rows.length-1,i));
++ const line=root.querySelector(".gdv2-cross-line"), track=root.querySelector(".gdv2-crossplot");
++ if(!line||!track)return;
++ gdv2CrossSelected={date:m.date,minute:m.mins[i]};root.dataset.cursor=String(i);
++ const x=m.xs[i].toFixed(2);line.setAttribute("x1",x);line.setAttribute("x2",x);
++ const v=gdv2CrossInfo(m,i);
++ track.setAttribute("aria-valuenow",String(i));
++ track.setAttribute("aria-valuetext",v.label+" · "+v.index+" · "+v.trend+" · "+v.events);
++ root.querySelector(".gdv2-cross-time").textContent=v.label+" · "+v.index;
++ root.querySelector(".gdv2-cross-trends").textContent=v.trend;
++ root.querySelector(".gdv2-cross-events").textContent=v.events;
++}
++function gdv2CrossPointer(e,track,release=false){
++ if((release&&e.pointerType==="mouse")||(!release&&e.pointerType!=="mouse"))return;
++ const root=track.closest(".gdv2-crosshair"), m=gdv2CrossModel;
++ if(!root||!m||root.dataset.version!==m.version)return;
++ const svg=track.querySelector("svg"), ctm=svg?.getScreenCTM();if(!ctm)return;
++ try{
++  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
++  const x=pt.matrixTransform(ctm.inverse()).x;
++  gdv2CrossSelect(root,gdv2ClosestBar(m.xs,x));
++ }catch(_){}
++}
++function gdv2CrossKey(e,track){
++ const root=track.closest(".gdv2-crosshair"),cur=Number(root.dataset.cursor),last=gdv2CrossModel?.rows?.length-1;
++ const buttons={ArrowLeft:cur-1,ArrowRight:cur+1,ArrowDown:cur-1,ArrowUp:cur+1,Home:0,End:last};
++ if(!Object.hasOwn(buttons,e.key))return;
++ e.preventDefault();gdv2CrossSelect(root,buttons[e.key]);
++}
++function gdv2CrossStep(button,n){
++ const root=button.closest(".gdv2-crosshair");
++ if(root)gdv2CrossSelect(root,Number(root.dataset.cursor)+n);
++}
++let gdv2CrossVersion=0;
++function gdv2CrosshairMarkup(h,s,title,rows,mins,x,visibleEvents){
++ const date=deskGraph.date, index=gdv2CrossSelected?.date===date?mins.indexOf(gdv2CrossSelected.minute):-1;
++ const i=index>=0?index:rows.length-1, map=new Map();
++ for(const e of visibleEvents){
++  const minute=hh(e.at);
++  if(!mins.includes(minute))continue;
++  const label=String(e.key||e.act||"Recorded event").slice(0,80);
++  const a=map.get(minute)||[];
++  if(!a.includes(label)&&a.length<4){a.push(label);map.set(minute,a)}
++ }
++ const model={date,version:String(++gdv2CrossVersion),rows,mins,xs:rows.map((_,i)=>x(i)),events:map};
++ gdv2CrossModel=model;
++ const v=gdv2CrossInfo(model,i), px=model.xs[i].toFixed(2);
++ const line='<line class="gdv2-cross-line" x1="'+px+'" y1="37" x2="'+px+'" y2="'+(h-44)+'" aria-hidden="true"/>';
++ return '<div class="gdv2-crosshair" data-version="'+model.version+'" data-cursor="'+i+'">'+
++  '<div class="gdv2-cross-read"><div class="gdv2-cross-controls"><strong class="gdv2-cross-time">'+esc(v.label+" · "+v.index)+'</strong>'+
++  '<button type="button" class="b" aria-label="Previous recorded minute" onclick="gdv2CrossStep(this,-1)">‹</button>'+
++  '<button type="button" class="b" aria-label="Next recorded minute" onclick="gdv2CrossStep(this,1)">›</button></div>'+
++  '<div class="gdv2-cross-trends wt">'+esc(v.trend)+'</div><div class="gdv2-cross-events muted">'+esc(v.events)+'</div>'+
++  '<div id="gdv2-cross-instructions" class="wt">Hover, tap, or use arrow keys to inspect a recorded minute.</div></div>'+
++  '<div class="gdv2-crossplot" role="slider" tabindex="0" aria-label="Inspect GoldDigger timeline" aria-describedby="gdv2-cross-instructions" aria-valuemin="0" aria-valuemax="'+(rows.length-1)+'" aria-valuenow="'+i+'" aria-valuetext="'+esc(v.label+" · "+v.index+" · "+v.trend+" · "+v.events)+'" onpointermove="gdv2CrossPointer(event,this)" onpointerup="gdv2CrossPointer(event,this,true)" onkeydown="gdv2CrossKey(event,this)">'+
++  svg(h,s+line,title).replace('role="img"','aria-hidden="true"')+'</div></div>';
++}
++
++function chartSession(title,events=[],tracks=false,crosshair=false){
+  loadDeskGraphCandles();
+  const rows=deskGraph.rows;
+  if(!rows.length)return gc(title,'Closed 1-minute bars · IST',no(deskGraph.message));
+@@ -2020,7 +2118,7 @@
+    if(old!==state){const xx=x(i),yy=ref+a;const sym=state==='u'?[[xx,yy-4],[xx-4,yy+3],[xx+4,yy+3]]:state==='d'?[[xx,yy+4],[xx-4,yy-3],[xx+4,yy-3]]:[[xx,yy-4],[xx-4,yy],[xx,yy+4],[xx+4,yy]];s+='<polygon fill="'+nc+'" points="'+sym.map(z=>z.join(',')).join(' ')+'"><title>'+z[0]+' · '+n+' min · '+gState[state][0]+'</title></polygon>'}old=state;});
+   if(st)s+=vt(838,ref+4,st[0],st[2],'end','800');});
+  }
+- if(same)events.forEach(z=>{const t=hh(z.at),p=z.spot;if(t!==null&&t>=loMinute&&t<=mins.at(-1)&&Number.isFinite(p)&&p>=lo&&p<=hi)s+=vd(xm(t),y(p),vp.gold,z.at+' · '+(z.key||z.act||'Recorded event'),5.5)});
++ if(same)events.forEach(z=>{const t=hh(z.at),p=z.spot;if(t!==null&&t>=loMinute&&t<=mins.at(-1)&&Number.isFinite(p)&&p>=lo&&p<=hi)s+=vd(xm(t),y(p),(z.tone==='ce'?vp.ce:z.tone==='pe'?vp.pe:vp.gold),z.at+' · '+(z.key||z.act||'Recorded event'),5.5)});
+  const chg=pc0!==null?last[1]-pc0:null;
+  const notes=deskGraph.date+(same?' · desk session':' · earlier session (desk shows '+deskGraphDay()+'), desk lines and event markers hidden')+' · last bar '+last[0]+' close '+f2(last[1])+(chg!==null?' ('+(chg>=0?'+':'−')+f2(Math.abs(chg))+' vs prev close)':'')+(tracks?' · ▲ up green · ▼ down red · ◆ range amber · IST':' · gold dots = recorded events · IST');
+  /* the desk's own spot and VWAP are the numbers the Data view shows: say so when the 1-minute file ends elsewhere */
+@@ -2029,7 +2127,7 @@
+   if(Math.abs(ds)>=2)extra+=D.live?gWarn('Desk spot '+f2(D.spot)+' ('+(D.price_source||'desk')+') is '+f2(Math.abs(ds))+' pts '+(ds>0?'above':'below')+' the last closed 1-minute bar '+f2(last[1])+' at '+last[0]+'.'):'<div class="gwarn ginfo">ℹ Official close '+f2(D.spot)+' (exchange closing price, the number in Data) vs last 1-minute bar '+f2(last[1])+' at '+last[0]+': '+f2(Math.abs(ds))+' pts, from the exchange closing-price calculation, not a data error. Orange dashed line = official close.</div>';
+   if(Math.abs(dv)>=2)extra+=gWarn(D.live?'Desk VWAP '+f2(D.vwap)+' vs 1-minute file VWAP '+f2(last[2])+' ('+f2(Math.abs(dv))+' pts apart: different source).':'Desk VWAP '+f2(D.vwap)+' is not reliable after the close (futures VWAP minus a basis measured against the official close). 1-minute file VWAP for the session: '+f2(last[2])+'.');}
+  if(!same&&events.length)extra+=gWarn(events.length+' recorded events are from '+deskGraphDay()+' and are not drawn on the '+deskGraph.date+' timeline.');
+- return gc(title,notes,svg(hh2,s,title),extra+(tracks?gLegend():''));
++ return gc(title,notes,crosshair?gdv2CrosshairMarkup(hh2,s,title,rows,mins,x,same?events:[]):svg(hh2,s,title),extra+(tracks?gLegend():''));
+ }
+ /* live premium when the feed has a tick, the same number the Data view's lv() shows */
+ const gLtp=(exp,z,side)=>{const k=sidOf(exp,z.strike,side.toUpperCase()),l=k&&LIVE[k];return l&&Number.isFinite(l.ltp)?l.ltp:z[side]?.ltp};
+@@ -2270,7 +2368,7 @@
+   const sm=(n,x)=>{const tr=(x||{}).trades||[],op=tr.filter(t=>t.status==='open'),cl=tr.filter(t=>t.status==='closed'),mtm=op.reduce((a,t)=>a+(t.mtm||0),0),pl=cl.reduce((a,t)=>a+(t.pnl||0),0),w=cl.filter(t=>t.pnl>0).length;
+    return [n,pl+mtm,{sub:cl.length+' closed · '+(cl.length?Math.round(100*w/cl.length)+'% won':'–')+' · '+op.length+' open'}]};
+   return chartBars('Paper P&L by book','₹ closed P&L + open MTM, the same totals as the cards in Data',[sm(botName('CE'),p.calls),sm(botName('PE'),p.puts),sm('Your paper',p.paper),sm('Position',p.positions)],{fmt:sg});}
+- case 'brain':return chartBars('GoldDigger decisions today','Counts from the approval statistics',[['Approved',g.approved,{tone:'g',sub:g.approved_closed?f0(g.approved_closed)+' closed · '+sg(g.approved_pnl):''}],['Rejected',g.rejected,{tone:'r'}],['Missed',g.missed,{tone:'o',sub:g.missed_wins?f0(g.missed_wins)+' would have won':''}],['Auto (timeout)',g.auto,{tone:'b'}]],{fmt:f0});
++ case 'brain':return gdv2Timeline();
+  case 'news':{const it=((NEWS&&NEWS.items)||[]).slice(0,25),c=k=>it.filter(n=>(n.stance||'neutral')===k).length;
+   const other=it.length-['bullish','bearish','moderate','reversal_up','reversal'].reduce((a,k)=>a+c(k),0);
+   return chartBars('Headline stance','The '+it.length+' headlines listed in Data · '+(c('bullish')+c('reversal_up'))+' bull · '+(c('bearish')+c('reversal'))+' bear (same count as the Flow chip)',[['Bullish',c('bullish'),{tone:'g'}],['Reversal up',c('reversal_up'),{tone:'g'}],['Moderate',c('moderate'),{tone:'a'}],['Bearish',c('bearish'),{tone:'r'}],['Reversal down',c('reversal'),{tone:'r'}],...(other?[['Neutral / other',other,{tone:'n'}]]:[])],{fmt:f0});}
+@@ -2372,14 +2470,240 @@
+ }
+ const deskGraphDetails=new Map();
+ function rememberDeskGraphDetails(page,open){deskGraphDetails.set(page,open);}
+-function render(){lastRender=Date.now();const openD=[...document.querySelectorAll("#view details:not(.review-details)")].map(x=>x.open);navs();try{$("#fbar").innerHTML=fbar()}catch(e){}try{updHead()}catch(e){}if(!D){$("#view").innerHTML='<div class="card muted">Loading live desk…</div>';return}
++let gdv2Status=null,gdv2Attempt=0;
++function gdv2StatusText(s,now){
++  if(!s||s.read_only!==true||!s.as_of)return 'Desk shadow: no snapshot available.';
++  const age=now-Date.parse(s.as_of);
++  if(!Number.isFinite(age)||age< -10000||age>90000||!s.market_open)return 'Desk shadow: no fresh market-hours snapshot.';
++  if(![s.entry_candidates,s.entry_checks,s.position_checks].every(n=>Number.isInteger(n)&&n>=0&&n<=1000))return 'Desk shadow: snapshot unavailable.';
++  const at=new Date(s.as_of).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false});
++  const w=s.workflow;
++  const audit=w&&w.audit==='recorded'&&Number.isInteger(w.logged_cycles_today)&&w.logged_cycles_today>0
++    ? ' · '+w.logged_cycles_today+' audit cycles today' : ' · audit status unavailable';
++  return 'Desk shadow rules · '+at+' IST · '+s.entry_candidates+' entry candidates / '+s.entry_checks+' checks · '+s.position_checks+' position checks'+audit;
++}
++function gdv2UpdateText(){
++  const el=document.getElementById('gdv2-shadow-readout');
++  if(el)el.textContent=gdv2StatusText(gdv2Status,Date.now());
++}
++async function gdv2Refresh(){
++  if(tab!=='brain'||document.hidden||Date.now()-gdv2Attempt<20000)return;
++  gdv2Attempt=Date.now();
++  try{
++    const r=await fetch('/handover/gdv2-shadow/status.json',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
++    gdv2Status=r.ok?await r.json():null;
++  }catch(_){gdv2Status=null;}
++  gdv2UpdateText();
++}
++async function gdv2RefreshForecast(){
++  if(tab!=='brain'||document.hidden||Date.now()-gdv2ForecastAttempt<20000)return;
++  gdv2ForecastAttempt=Date.now();
++  try{
++    const r=await fetch('/handover/gdv2-forecast/status.json',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
++    gdv2Forecast=r.ok?await r.json():null;
++  }catch(_){gdv2Forecast=null;}
++  gdv2ForecastPaint();
++}
++let gdv2Forecast=null,gdv2ForecastAttempt=0;
++function gdv2ForecastText(r,now){
++  if(!r||r.mode!=='direction_shadow_only'||r.execution_allowed!==false||r.status!=='forecast_available')return 'NIFTY forecast: waiting for fresh completed candles.';
++  const age=now-Date.parse(r.as_of);
++  if(!Number.isFinite(age)||age<0||age>390000)return 'NIFTY forecast: waiting for a fresh update.';
++  const fmt=n=>Math.round(100*n)+'%';
++  const rows=[];
++  for(const h of [5,15,30,60,120]){
++    const f=r.forecasts&&r.forecasts[h];
++    if(!f||!f.p||!['up','down','range','unclear'].includes(f.view))continue;
++    if(!['up','down','range'].every(k=>Number.isFinite(f.p[k])&&f.p[k]>=0&&f.p[k]<=1))continue;
++    rows.push(h+'m '+f.view.toUpperCase()+' (↑ '+fmt(f.p.up)+' · ↓ '+fmt(f.p.down)+' · range '+fmt(f.p.range)+')');
++  }
++  if(!rows.length)return 'NIFTY forecast: no usable horizon.';
++  const at=new Date(r.as_of).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false});
++  return 'NIFTY direction · '+at+' IST · '+rows.join('  |  ');
++}
++function gdv2KernelText(r,h){
++ const q=r?.challenger;
++ if(q?.method!=='quantum_inspired_fidelity_kernel_classical_cpu'||q.execution_allowed!==false)return 'Quantum-inspired comparison is collecting.';
++ const f=q.display?.[h], s=q.paired?.[h];
++ const age=Date.now()-Date.parse(r.as_of);
++ const fmt=x=>Math.round(100*x)+'%';
++ const current=Number.isFinite(age)&&age>=-5000&&age<=390000;
++ const p=f?.p;
++ const live=current&&p&&['up','down','range'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=1)&&['up','down','range','unclear'].includes(f.view)
++   ? 'Challenger '+f.view.toUpperCase()+' · Up '+fmt(p.up)+' · Down '+fmt(p.down)+' · Range '+fmt(p.range)+(f.agrees?' · agrees with benchmark.':' · differs from benchmark.')
++   : 'No fresh challenger forecast for '+h+'m.';
++ const paired=s&&[s.scored,s.classical_correct,s.challenger_correct].every(n=>Number.isInteger(n)&&n>=0)&&s.classical_correct<=s.scored&&s.challenger_correct<=s.scored&&s.scored>0
++   ? ' Paired outcomes: classical '+s.classical_correct+'/'+s.scored+'; challenger '+s.challenger_correct+'/'+s.scored+'.' : ' Paired outcomes: collecting.';
++ return h+'m · '+live+paired+' Quantum-inspired model runs on a classical CPU and cannot drive orders.';
++}
++function gdv2ScoreText(r){
++  if(r?.scorecard_unavailable)return 'Forward scorecard unavailable.';
++  const rows=[5,15,30,60,120].map(h=>[h,r?.scorecard?.[h]]).filter(([h,x])=>x&&[x.issued,x.scored,x.model_correct,x.baseline_correct].every(n=>Number.isInteger(n)&&n>=0)&&x.scored<=x.issued&&x.model_correct<=x.scored&&x.baseline_correct<=x.scored);
++  if(!rows.length)return 'Forward scorecard: collecting predictions. No outcomes scored yet.';
++  return 'Forward scorecard · '+rows.map(([h,x])=>x.scored?h+'m: '+x.model_correct+'/'+x.scored+' model, '+x.baseline_correct+'/'+x.scored+' baseline':h+'m: collecting ('+x.issued+' issued)').join(' · ')+' · Baseline: last 5-minute direction using the same range band. Small samples are not proof of an edge.';
++}
++
++function gdv2ForecastPaint(){
++  const score=document.getElementById('gdv2-forward-score');if(score)score.textContent=gdv2ScoreText(gdv2Forecast);
++  const el=document.getElementById('gdv2-direction');
++  if(el){const html=gdv2Strip(gdv2Forecast,Date.now()); if(el.innerHTML!==html&&!el.contains(document.activeElement))el.innerHTML=html;}
++}
++
++let gdv2Paper=null,gdv2PaperAttempt=0;
++function gdv2PaperText(s,now){
++  if(!s||s.mode!=='paper_admission_only'||s.paper_fill_authority!==false||s.real_order_authority!==false)return 'V2 paper: checking admission status.';
++  const age=now-Date.parse(s.as_of);
++  if(!Number.isFinite(age)||age< -10000||age>100000)return 'V2 paper: admission status is stale.';
++  const c=s.current_candidates_by_side||{};
++  if(![c.CE,c.PE].every(n=>Number.isInteger(n)&&n>=0&&n<=1000))return 'V2 paper: admission status unavailable.';
++  return 'Paper admission · Call '+c.CE+' · Put '+c.PE+' candidates · No verified fills. Waiting for contract, quote and position checks.';
++}
++async function gdv2RefreshPaper(){
++  if(!['brain','paper'].includes(tab)||document.hidden||Date.now()-gdv2PaperAttempt<20000)return;
++  gdv2PaperAttempt=Date.now();
++  try{
++    const r=await fetch('/handover/gdv2-paper/status.json',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
++    gdv2Paper=r.ok?await r.json():null;
++  }catch(_){gdv2Paper=null;}
++  const el=document.getElementById('gdv2-paper-status');
++  if(el)el.textContent=gdv2PaperText(gdv2Paper,Date.now());
++  const bots=document.getElementById('gdv2-bots');if(bots)bots.innerHTML=gdv2Bots();
++}
++function gdv2RouteBanner(){
++  if(tab==='settings')return '<section class="card wide" id="gdv2-advisory-link"><h3>GoldDigger V2 advisories</h3><p class="muted"><a href="/gdv2-advisory/">Manage Claude and ChatGPT preferences</a> · Providers not connected.</p></section>';
++  if(tab!=='paper')return '';
++  if(!document.hidden&&Date.now()-gdv2PaperAttempt>=20000)setTimeout(gdv2RefreshPaper,0);
++  return `<section class="card wide"><h3>GoldDigger V2 paper admission</h3><p id="gdv2-paper-status" class="wt">${esc(gdv2PaperText(gdv2Paper,Date.now()))}</p><p class="muted">Separate from the existing Call and Put paper books.</p></section>`;
++}
++
++let gdv2Selected=15,gdv2AuditOpen=false;
++function gdv2Strip(r,now){
++  const age=r&&Date.parse(r.as_of);
++  if(!r||r.mode!=='direction_shadow_only'||r.execution_allowed!==false||r.status!=='forecast_available'||!Number.isFinite(age)||now-age< -5000||now-age>390000){
++    return '<p class="muted" id="gdv2-forecast-note">NIFTY forecast unavailable. Waiting for fresh completed candles.</p>';
++  }
++  const form=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:false});
++  const rows=[5,15,30,60,120].map(h=>[h,r.forecasts?.[h]]).filter(([h,f])=>f&&['up','down','range','unclear'].includes(f.view)&&['up','down','range'].every(k=>Number.isFinite(f.p?.[k])&&f.p[k]>=0&&f.p[k]<=1));
++  if(!rows.length)return '<p class="muted" id="gdv2-forecast-note">No forecast horizon remains before the session close.</p>';
++  const view=rows.find(([h])=>h===gdv2Selected)||rows[0], [h,f]=view;
++  const tone={up:'tG',down:'tR',range:'tA',unclear:'muted'};
++  const fmt=n=>(100*n).toFixed(1)+'%';
++  const buttons=rows.map(([n,f])=>`<button type="button" class="b gdv2-horizon" aria-pressed="${n===h}" onclick="gdv2Pick(${n})"><b>${n}m</b><span class="${tone[f.view]}">${f.view}</span>${r.challenger?.execution_allowed===false&&typeof r.challenger.display?.[n]?.agrees==="boolean"?`<small class="muted">${r.challenger.display[n].agrees?"Agree":"Differ"}</small>`:""}</button>`).join('');
++  return `<p id="gdv2-forecast-note" class="muted">NIFTY forecast · candle closed ${form.format(age)} IST</p><div class="gdv2-horizons" role="group" aria-label="Forecast horizon">${buttons}</div><p class="wt" id="gdv2-forecast-detail">${h}m · Up ${fmt(f.p.up)} · Down ${fmt(f.p.down)} · Range ${fmt(f.p.range)}</p><p class="muted" id="gdv2-kernel-compare">${esc(gdv2KernelText(r,h))}</p>`;
++}
++function gdv2Pick(h){gdv2Selected=h;const e=document.getElementById('gdv2-direction');if(e)e.innerHTML=gdv2Strip(gdv2Forecast,Date.now());document.querySelector('#gdv2-direction [aria-pressed="true"]')?.focus({preventScroll:true});}
++function gdv2Bots(){
++  const s=gdv2Paper, valid=s?.mode==='paper_admission_only'&&s.paper_fill_authority===false&&s.real_order_authority===false&&Math.abs(Date.now()-Date.parse(s.as_of))<100000;
++  return ['CE','PE'].map(side=>{
++    const trend=D?.trend?.available?D.trend.bots?.[side]:null;
++    const state=trend?.state||'Unavailable', why=trend?.text||'No current trend context.';
++    const n=valid?s.current_candidates_by_side?.[side]:null, has=Number.isInteger(n)&&n>=0&&n<=1000;
++    const risk=has?(n>0?'WAIT · verification required':'WAIT · no entry candidate'):'Admission unavailable';
++    const sourceAge=Date.now()-Date.parse(s?.source_as_of);
++    const freshness=valid&&Number.isFinite(sourceAge)&&sourceAge>=-5000&&sourceAge<=90000?'Current desk signal':'No fresh desk signal';
++    const verify=has?'Option quote not verified':'Quote status unavailable';
++    return `<div class="gdv2-bot"><b class="${side==='CE'?'ce':'pe'}">${side==='CE'?'Call Bot':'Put Bot'}</b><div>Trend: ${esc(state)}${has?' · '+n+' V2 candidates':''}</div><div class="wt">${esc(risk)} · ${esc(verify)}</div><div class="wt">${esc(freshness)} · No verified V2 fill</div><small class="muted">${esc(why)}</small></div>`;
++  }).join('');
++}
++function gdv2Timeline(){
++  const today=deskGraphDay();
++  const changes=(Array.isArray(D.trend?.events)?D.trend.events:[]).slice(-18).map(e=>({at:e.at,spot:e.price,key:'Trend: '+e.tf+' '+e.kind,tone:'gold'}));
++  const actual=(Array.isArray(HL?.records)?HL.records:[]).filter(r=>r.type!=='outcome'&&r.type!=='proposal'&&String(r.logged_at||'').slice(0,10)===today&&/call|put/i.test(r.bot||'')).slice(-20).map(r=>{
++    const minute=hh(r.logged_at);
++    const bar=deskGraph.rows.find(x=>hh(x[0])===minute);
++    return {at:r.logged_at,spot:bar?.[1],tone:/call/i.test(r.bot)?'ce':'pe',key:(/call/i.test(r.bot)?'Call':'Put')+' decision: '+String(r.decision||r.action||r.type||'').slice(0,35)};
++  });
++  const signals=(Array.isArray(D.actions_log)?D.actions_log:[]).filter(z=>/^(BUY|EXIT|REJECT)\b/.test(z.key||'')).slice(-12).map(z=>({at:z.at,spot:z.spot,tone:/CE$/.test(z.key)?'ce':/PE$/.test(z.key)?'pe':'gold',key:'Desk signal: '+z.key}));
++  return chartSession('NIFTY trend and bot decisions · one timeline',[...changes,...signals,...actual],true,true)+
++    '<p class="wt">Gold: trend events. Call and Put markers use desk colours. Decision markers use the index candle for placement, not an option fill price. Unverified fills are not plotted.</p>';
++}
++
++let gdv2Decision=null,gdv2DecisionRequest=0,gdv2DecisionTab='regime',gdv2ScenarioBps=0;
++const gdv2WorkspaceTabs=Object.freeze({regime:'Regime',analogs:'Similar setups',scenarios:'What-if',risk:'Risk & evidence'});
++function gdv2WorkspaceFresh(d){
++  const age=Date.now()-Date.parse(d?.built_at);
++  return d?.mode==='decision_workspace_only'&&d.execution_allowed===false&&Number.isFinite(age)&&age>=-5000&&age<420000;
++}
++function gdv2ScenarioSet(raw){
++  const n=Number(raw);if(!Number.isInteger(n)||n< -100||n>100)return;
++  gdv2ScenarioBps=n;
++  const o=document.getElementById('gdv2-scenario-result'), ref=gdv2Decision?.scenarios?.reference;
++  if(o&&gdv2WorkspaceFresh(gdv2Decision)&&Number.isFinite(ref))o.textContent=gdv2ScenarioText(ref);
++}
++function gdv2ScenarioText(ref){
++  const n=gdv2ScenarioBps;
++  return (n>0?'+':'')+(n/100).toFixed(2)+'% → '+f2(ref*(1+n/10000))+' NIFTY';
++}
++function gdv2WorkspaceBody(d){
++  if(!gdv2WorkspaceFresh(d))return '<p class="muted">Waiting for fresh workspace evidence.</p>';
++  const m=d.market||{},a=d.analogs||{},s=d.scenarios||{},r=d.risk||{};
++  const recent=Number.isFinite(Date.parse(m.as_of))&&Date.now()-Date.parse(m.as_of)<420000;
++  const validCount=Number.isInteger(a.count)&&a.count>=0&&a.count<=56;
++  if(gdv2DecisionTab==='risk'){
++    const rs=Array.isArray(r.reasons)?r.reasons.filter(x=>typeof x==='string').slice(0,6):[];
++    return `<p><b>${r.state==='WAIT'?'WAIT':'Abstain'}</b> · No verified V2 option fill or P&amp;L.</p><ul>${rs.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><p class="muted">Index observations are available independently. Native option models abstain without the required contract and quote evidence.</p>`;
++  }
++  if(!recent)return '<p class="muted">No fresh market evidence for this panel.</p>';
++  if(gdv2DecisionTab==='regime'){
++    const info=Object.entries(m.features||{}).filter(([k,v])=>Number.isFinite(v)).slice(0,6);
++    const tags=Array.isArray(m.routed_experts)?m.routed_experts.filter(x=>typeof x==='string').slice(0,6):[];
++    return `<p>Current regime: <b>${esc(m.regime||'uncertain')}</b></p><div class="gdv2-workfacts">${info.map(([k,v])=>'<span>'+esc(k)+' <b>'+esc(f2(v))+'</b></span>').join('')}</div><p class="muted">Native 61-close regime router. ${tags.length?'Modules: '+esc(tags.join(', '))+'.':''}</p>`;
++  }
++  if(gdv2DecisionTab==='analogs'){
++    if(a.status!=='available'||!validCount||!Number.isFinite(a.median_return_pct))return '<p class="muted">Not enough eligible matches in the historical archive.</p>';
++    return `<p><b>${a.count} matched sessions</b> · 15-minute median NIFTY move <b>${esc(f2(a.median_return_pct))}%</b></p><p class="muted">${esc(a.sample||'')} · Development archive, not an independent holdout.</p>`;
++  }
++  if(s.status!=='available'||![s.reference,s.lower,s.upper].every(Number.isFinite)||s.lower>s.upper)return '<p class="muted">No usable historical scenario range. Option valuation is unavailable.</p>';
++  const min=Math.min(s.reference,s.lower),max=Math.max(s.reference,s.upper),span=Math.max(1,max-min);
++  const x=v=>28+304*(v-min)/span;
++  const band=`<svg viewBox="0 0 360 54" role="img" aria-label="Historical scenario range"><line x1="28" x2="332" y1="25" y2="25" stroke="var(--line)"/><rect x="${x(s.lower)}" y="19" width="${Math.max(1,x(s.upper)-x(s.lower))}" height="12" fill="var(--accent)" opacity=".30"/><circle cx="${x(s.reference)}" cy="25" r="5" fill="var(--text)"/><text x="28" y="48" fill="var(--muted)">${esc(f2(s.lower))}</text><text x="332" y="48" text-anchor="end" fill="var(--muted)">${esc(f2(s.upper))}</text></svg>`;
++  return `${band}<p class="muted">${esc(s.description||'')}${validCount?' · '+a.count+' sessions.':''}</p>
++  <label for="gdv2-shock">What if NIFTY moves ±1%?</label> <output id="gdv2-scenario-result">${esc(gdv2ScenarioText(s.reference))}</output>
++  <input id="gdv2-shock" type="range" min="-100" max="100" step="5" value="${gdv2ScenarioBps}" oninput="gdv2ScenarioSet(this.value)">
++  <p class="muted">Arithmetic illustration only. Option repricing is unavailable.</p>`;
++}
++function gdv2WorkspaceInner(){
++  return '<div class="gdv2-worktabs" role="group" aria-label="Decision views">'+Object.entries(gdv2WorkspaceTabs).map(([k,t])=>`<button type="button" class="b" onclick="gdv2WorkspacePick('${k}')" aria-pressed="${gdv2DecisionTab===k}">${t}</button>`).join('')+'</div><div id="gdv2-workspace-body">'+gdv2WorkspaceBody(gdv2Decision)+'</div>';
++}
++function gdv2WorkspacePick(k){
++ if(!Object.hasOwn(gdv2WorkspaceTabs,k))return;
++ gdv2DecisionTab=k;const e=document.getElementById('gdv2-workspace-inner');
++ if(e){e.innerHTML=gdv2WorkspaceInner();e.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});}
++}
++async function gdv2WorkspaceRefresh(){
++  if(tab!=='brain'||document.hidden||Date.now()-gdv2DecisionRequest<20000)return;
++  gdv2DecisionRequest=Date.now();
++  try{const r=await fetch('/handover/gdv2-decision/status.json',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});gdv2Decision=r.ok?await r.json():null;}catch(_){gdv2Decision=null;}
++  const e=document.getElementById('gdv2-workspace-body');if(e&&!e.contains(document.activeElement)){const h=gdv2WorkspaceBody(gdv2Decision);if(e.innerHTML!==h)e.innerHTML=h;}
++}
++
++function gdv2Card(){
++  if(tab!=='brain')return '';
++  if(!document.hidden&&Date.now()-gdv2DecisionRequest>=20000)setTimeout(gdv2WorkspaceRefresh,0);
++  if(!document.hidden&&Date.now()-gdv2PaperAttempt>=20000)setTimeout(gdv2RefreshPaper,0);
++  if(!document.hidden&&Date.now()-gdv2Attempt>=20000)setTimeout(gdv2Refresh,0);
++  if(!document.hidden&&Date.now()-gdv2ForecastAttempt>=20000)setTimeout(gdv2RefreshForecast,0);
++  return `<section class="card wide" id="gdv2-main-card" aria-labelledby="gdv2-title">
++  <h3 id="gdv2-title">GoldDigger V2 <span class="wt">· Paper admission</span></h3>
++  <div id="gdv2-direction">${gdv2Strip(gdv2Forecast,Date.now())}</div>
++  <div class="gdv2-bots" id="gdv2-bots">${gdv2Bots()}</div>
++  <section class="gdv2-workspace" aria-labelledby="gdv2-workspace"><h3 id="gdv2-workspace">Decision Workspace</h3><p class="wt"><a href="/gdv2-my-patterns/">My trading patterns &amp; paper replay</a></p><div id="gdv2-workspace-inner">${gdv2WorkspaceInner()}</div></section><details class="gdv2-drawer"${gdv2AuditOpen?' open':''} ontoggle="if(this.isConnected)gdv2AuditOpen=this.open"><summary>Evidence &amp; audit</summary>
++    <p class="muted">Historical research: 56 archived sessions across 5 horizons. Not an independent holdout. Forecasts do not drive orders.</p>
++    <p id="gdv2-shadow-readout" class="wt">${esc(gdv2StatusText(gdv2Status,Date.now()))}</p>
++    <p id="gdv2-paper-status" class="wt">${esc(gdv2PaperText(gdv2Paper,Date.now()))}</p>
++    <p id="gdv2-forward-score" class="wt">${esc(gdv2ScoreText(gdv2Forecast))}</p>
++    <p class="muted">No verified V2 fill or option P&amp;L. Existing paper decisions remain in the paper books.</p>
++  </details></section>`;
++}
++
++function render(){lastRender=Date.now();const openD=[...document.querySelectorAll("#view details:not(.review-details):not(.gdv2-drawer)")].map(x=>x.open);navs();try{$("#fbar").innerHTML=fbar()}catch(e){}try{updHead()}catch(e){}if(!D){$("#view").innerHTML='<div class="card muted">Loading live desk…</div>';return}
+   if(!D.available){$("#view").innerHTML=`<div class="card">Desk unavailable: ${esc(D.reason)}</div>`;return}
+   try{$("#flow").innerHTML=flowRow()}catch(e){$("#flow").innerHTML=""}
+   DRAWN=true;{const t=new Date();$("#rtime").textContent="refreshed "+t.toTimeString().slice(0,8)}
+   const v={status:vStatus,trade:vTrade,chain:vChain,sig:vSig,paper:vPaperTab,rev:vRev,posan:vPosAn,prepost:vPrePost,fiidii:vFiiDii,news:vNews,pnl:vPnl,log:vLog,alerts:vAlerts,brain:vBrain,settings:vSettings,refs:vRefs}[tab]||vStatus;
+   try{reviewState();const mainView=r11Top(tab)+v()+r11Data(tab);const showGraph=graphMode&&tab!=="settings";
+-  $("#view").innerHTML=showGraph?sec("Graphics",()=>r11G(tab)+reviewGraphic())+'<details class="review-details" ontoggle="rememberDeskGraphDetails(\''+tab+'\',this.open)"'+(deskGraphDetails.get(tab)?' open':'')+'><summary>Show original data and details</summary>'+mainView+'</details>':mainView;
+-  wrapTables();if(PENDING_SEC&&tab==="settings"){if(Date.now()>PEND_UNTIL)PENDING_SEC=null;else{const el=document.getElementById("sec-"+PENDING_SEC);if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-60)}}document.querySelectorAll("#view details:not(.review-details)").forEach((x,i)=>{if(openD[i])x.open=true})}catch(e){$("#view").innerHTML=`<div class="card">Render error: ${esc(e.message)}</div>`}}
++  $("#view").innerHTML=gdv2RouteBanner()+gdv2Card()+(showGraph?sec("Graphics",()=>r11G(tab)+reviewGraphic())+'<details class="review-details" ontoggle="rememberDeskGraphDetails(\''+tab+'\',this.open)"'+(deskGraphDetails.get(tab)?' open':'')+'><summary>Show original data and details</summary>'+mainView+'</details>':mainView);
++  wrapTables();if(PENDING_SEC&&tab==="settings"){if(Date.now()>PEND_UNTIL)PENDING_SEC=null;else{const el=document.getElementById("sec-"+PENDING_SEC);if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-60)}}document.querySelectorAll("#view details:not(.review-details):not(.gdv2-drawer)").forEach((x,i)=>{if(openD[i])x.open=true})}catch(e){$("#view").innerHTML=`<div class="card">Render error: ${esc(e.message)}</div>`}}
+ load();connect();loadNews();loadJournal();loadReports();setInterval(loadJournal,300000);setInterval(loadReports,600000);setInterval(()=>{if(!WS)load()},5000);setInterval(()=>loadNews(true),120000);
+ loadHelper(true);loadProps();loadDir();loadHF(true);setInterval(()=>{if(!document.hidden)loadDir()},60000);setInterval(()=>{if(!document.hidden)loadProps()},5000);setInterval(()=>{if(!document.hidden)loadHelper()},60000);
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{});setInterval(()=>{if(tab==='brain'){loadGold();if(!typing)loadBrain()}if(tab==='settings')loadSettings()},60000);
+@@ -2425,6 +2749,16 @@
+     if(done)o.appendChild(el("span","wa-done",done==="y"?"Sold on paper":"Kept"));else{const y=el("button","wa-btn rj","Sell on paper"),n=el("button","wa-btn no","Keep");y.type=n.type="button";
+     y.onclick=async()=>{y.disabled=n.disabled=true;try{const r=await postJ("chat/sell",{items:m.sell_offer.items.map(i=>i.id),yes:true});localStorage.setItem("gdOffer-"+m.id,"y");if(r&&r.msg)HIST.push(r.msg)}catch(e){}draw(true)};
+     n.onclick=async()=>{y.disabled=n.disabled=true;try{await postJ("chat/sell",{items:m.sell_offer.items.map(i=>i.id),yes:false})}catch(e){}localStorage.setItem("gdOffer-"+m.id,"n");draw(true)};o.append(y,n)}b.appendChild(o)}
++  if(m.local&&m.decisionDrilldown===true){
++    const row=el("div","wa-btns");for(const key of ["regime","analogs","scenarios"]){
++      const [q,label]=decisionQuestions[key], button=el("button","wa-btn no",label);
++      button.type="button";button.onclick=()=>deskAsk(key,q);row.appendChild(button);
++    }b.appendChild(row);
++  }
++  if(m.local&&["brain","paper","status"].includes(m.deskTab)){
++    const row=el("div","wa-btns"), link=el("button","wa-btn no","Open "+({brain:"GoldDigger",paper:"Paper",status:"Market Status"}[m.deskTab]));
++    link.type="button";link.onclick=()=>{open(false);go(m.deskTab)};row.appendChild(link);b.appendChild(row);
++  }
+   const t=el("div","wa-t",String(m.at||"").slice(0,5));if(mine){const k=el("span","tk","✓✓");t.appendChild(k)}b.appendChild(t);return b}
+ function card(p){
+   const buy=p.action==="BUY", b=el("div","wa-b gd wa-card "+(buy?"buy":"sell")+(p.overdue&&p.status==="pending"?" overdue":"")+(p.status==="blocked"?" blocked":"")+(p.status==="auto_mode"?" automode":""));
+@@ -2487,7 +2821,177 @@
+  "Today's P&L":()=>{const b=D.book||{},bt=k=>S(()=>D.bots[k].summary.today,0)||0,ap=k=>S(()=>HP.summary[k].today,0)||0;
+    return{head:`Day P&L ${sg(b.day_pnl)}`,text:`Zerodha: realised ${sg(b.realised)} · open ${sg(b.unrealised)} (before charges)\nCall Bot ${sg(bt("calls"))} · Put Bot ${sg(bt("puts"))} (paper)\nApproval Call Bot ${sg(ap("calls"))} · Approval Put Bot ${sg(ap("puts"))} (paper)`,verdict:(+b.day_pnl||0)>=0?"green":"red"}}};
+ Object.keys(Q).forEach(k=>{const c=el("button","wa-chip",k);c.type="button";c.onclick=()=>{if(typeof D==="undefined"||!D){say(k,{text:"Desk data is still loading."});return}try{say(k,Q[k]())}catch(e){say(k,{text:"Not available yet."})}};chips.appendChild(c)});
++/* gdv2-desk-assistant: grounded, read-only desk answers. */
++const deskActions=Object.freeze({
++ workspace:["Explain the Decision Workspace","Decision Workspace"],
++ models:["Compare the two forecast models","Compare models"],
++ call:["Why did Call Bot wait?","Call Bot"],
++ put:["Why did Put Bot wait?","Put Bot"],
++ forecast:["NIFTY forecast","Forecast"],
++ paper:["Can V2 score paper fills?","Paper readiness"],
++ audit:["V2 audit status","Audit"],
++ changed:["What changed in the last 15 minutes?","What changed"]
++});
++const deskQuick=el("nav","gdv2-chat-actions");deskQuick.setAttribute("aria-label","Desk questions");
++const deskActionNote=el("div","gdv2-chat-note","Ask the desk · read-only");deskQuick.appendChild(deskActionNote);
++box.insertBefore(deskQuick,chips);
++function deskIntent(t){
++ t=t.trim().toLowerCase();
++ if(t.length>110||/\b(place|execute|submit|approve|reject|cancel|order|sell|buy|close)\b/.test(t))return null;
++ const decision=decisionIntent(t);if(decision)return decision;
++ if(/\b(call bot|calls?|ce)\b/.test(t)&&/\b(why|wait|waiting|status|signal)\b/.test(t))return "call";
++ if(/\b(put bot|puts?|pe)\b/.test(t)&&/\b(why|wait|waiting|status|signal)\b/.test(t))return "put";
++ if(/\b(compare.*model|challenger|quantum)\b/.test(t))return "models";
++ if(/\bforecast\b/.test(t))return "forecast";
++ if(/\b(quote verification|paper readiness|paper fills?)\b/.test(t))return "paper";
++ if(/\baudit\b/.test(t))return "audit";
++ if(/^what changed\b/.test(t))return "changed";
++ return null;
++}
++const deskSources=Object.freeze({paper:"/handover/gdv2-paper/status.json",forecast:"/handover/gdv2-forecast/status.json",audit:"/handover/gdv2-shadow/status.json",decision:"/handover/gdv2-decision/status.json"});
++async function deskSnapshot(k){
++ try{
++  const r=await fetch(deskSources[k],{method:"GET",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(5000)});
++  if(r.ok)return await r.json();
++ }catch(_){}
++ return null;
++}
++function deskRecent(t,age){const ms=Date.parse(t),d=Date.now()-ms;return Number.isFinite(ms)&&d>=-5000&&d<=age}
++function deskIST(x){
++ const n=Date.parse(x);return Number.isFinite(n)?new Date(n).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour12:false})+" IST":"";
++}
++const deskAnswer=(head,text,deskTab,verdict="info")=>({head,text,deskTab,verdict});
++function deskPaperOK(p){
++ return p?.mode==="paper_admission_only"&&p.paper_fill_authority===false&&p.real_order_authority===false&&deskRecent(p.as_of,100000);
++}
++const deskReasons={verified_contract_and_dated_master:"bind each candidate to the verified dated contract master",quote_depth_publication_time:"verify bid/ask publication time",position_risk_reconciliation:"reconcile the paper position and risk"};
++function deskWaitReasons(p){
++ return (Array.isArray(p?.blocked_by)?p.blocked_by:[]).map(k=>deskReasons[k]).filter(Boolean);
++}
++/* gdv2-decision-assistant: facts from the read-only decision workspace. */
++const decisionQuestions=Object.freeze({
++ workspace:["Explain the Decision Workspace","Decision Workspace"],
++ regime:["What is the market regime?","Regime"],
++ analogs:["Show similar setups","Similar setups"],
++ scenarios:["Show the scenario band","Scenarios"]
++});
++function decisionIntent(t){
++ if(/\b(analogs?|similar (setup|session|day|market)s?)\b/.test(t))return "analogs";
++ if(/\bscenarios?\b/.test(t))return "scenarios";
++ if(/\bregime\b/.test(t))return "regime";
++ if(/\b(decision workspace|explain (the |this )?decision|why (is|did) v2 wait)\b/.test(t))return "workspace";
++ return null;
++}
++const decisionText=(x,n=90)=>typeof x==="string"?x.replace(/\s+/g," ").trim().slice(0,n):"";
++const decisionPay=(x,n=2)=>Number.isFinite(x)?x.toLocaleString("en-IN",{maximumFractionDigits:n}):null;
++const decisionReady=x=>["available","ready","ok"].includes(String(x?.status||"").toLowerCase());
++function decisionFeatureText(f){
++ if(!f||typeof f!=="object"||Array.isArray(f))return "";
++ const known=[
++   ["ret_15m_pct","15m move","%"],["ret_60m_pct","60m move","%"],["range_pct","Range","%"],["volatility_pct","Volatility","%"],
++   ["return_15m_pct","15m move","%"],["return_60m_pct","60m move","%"],["realized_vol_pct","Realized volatility","%"],["volatility_15m_pct","15m volatility","%"],
++   ["vwap_gap_pct","VWAP gap","%"],["vix","India VIX",""],["spot","NIFTY",""]
++ ];
++ const seen=new Set();
++ return known.flatMap(([key,label,unit])=>{
++   const n=decisionPay(f[key]);if(n===null||seen.has(label))return [];seen.add(label);return [label+" "+n+unit];
++ }).slice(0,4).join(" · ");
++}
++function decisionState(d,k,now=Date.now()){
++ const m=d?.market, r=d?.risk;
++ const fresh=(v,ms)=>{const a=now-Date.parse(v);return Number.isFinite(a)&&a>=-5000&&a<=ms};
++ const head=decisionQuestions[k][1];
++ if(d?.mode!=="decision_workspace_only"||d.execution_allowed!==false||!fresh(d.built_at,420000)){
++   return deskAnswer(head,"No fresh, confirmed Decision Workspace snapshot is available.","brain","amber");
++ }
++ const marketFresh=fresh(m?.as_of,420000),mRegime=decisionText(m?.regime,65);
++ const regime=marketFresh&&mRegime?mRegime.replace(/_/g," "):"not available from fresh market data";
++ const risk=decisionText(r?.state,38)||"unconfirmed";
++ const reasons=(Array.isArray(r?.reasons)?r.reasons:[]).map(x=>decisionText(x,110).replace(/_/g," ")).filter(Boolean).slice(0,3);
++ const e=decisionText(d.analogs?.sample,120),count=d.analogs?.count,median=decisionPay(d.analogs?.median_return_pct,3);
++ const analogsOK=marketFresh&&decisionReady(d.analogs)&&Number.isSafeInteger(count)&&count>0&&median!==null;
++ const a=d.scenarios,ref=decisionPay(a?.reference),lo=decisionPay(a?.lower),hi=decisionPay(a?.upper);
++ const scenariosOK=marketFresh&&decisionReady(a)&&ref!==null&&lo!==null&&hi!==null&&a.lower<=a.reference&&a.reference<=a.upper;
++ const date=deskIST(m?.as_of), bytime=marketFresh&&date?" · "+date:"";
++ if(k==="regime"){
++   const ft=marketFresh?decisionFeatureText(m?.features):"";
++   return deskAnswer("Market regime"+bytime,"NIFTY regime: "+regime+(ft?"\n"+ft:"")+". This is market context, not an entry signal.","brain");
++ }
++ if(k==="analogs"){
++   if(!analogsOK)return deskAnswer(head,"No verified comparable historical sample is available for the current context.","brain","amber");
++   return deskAnswer(head+bytime,count+" archived observations · median underlying return "+median+"%"+(e?"\n"+e:"")+"\nHistorical comparison, not a win rate, option fill, or forecast.","brain");
++ }
++ if(k==="scenarios"){
++   if(!scenariosOK)return deskAnswer(head,"No verified index scenario band is available for the current context.","brain","amber");
++   return deskAnswer("NIFTY scenarios"+bytime,"Illustrative index references: lower "+lo+" · current reference "+ref+" · upper "+hi+"."+(decisionText(a.description,155)?"\n"+decisionText(a.description,155):"")+"\nNot a strike, target, or order instruction.","brain");
++ }
++ const outcome=deskAnswer("Decision Workspace"+bytime,"NIFTY regime: "+regime+"\nRisk: "+risk+(reasons.length?"\n• "+reasons.join("\n• "):"")+"\n"+(analogsOK?count+" historical observations":"Historical comparison unavailable")+" · "+(scenariosOK?"index scenario band available":"scenario band unavailable")+".\nRead-only. No order or paper-fill authority.","brain",risk.toUpperCase()==="WAIT"?"amber":"info");
++ outcome.decisionDrilldown=true;return outcome;
++}
++
++async function deskExplain(k){
++ if(Object.hasOwn(decisionQuestions,k))return decisionState(await deskSnapshot("decision"),k);
++ if(k==="models"){const f=await deskSnapshot("forecast");return deskAnswer("Benchmark vs quantum-inspired challenger",gdv2KernelText(f,typeof gdv2Selected==="number"?gdv2Selected:15),"brain");}
++ if(k==="forecast"){
++   const f=await deskSnapshot("forecast");
++   if(f?.mode!=="direction_shadow_only"||f.execution_allowed!==false||f.status!=="forecast_available"||!deskRecent(f.as_of,390000))return deskAnswer("NIFTY forecast","No fresh forecast is available. The model only scores completed candles.","brain","amber");
++   const rows=[5,15,30,60,120].flatMap(h=>{
++     const z=f.forecasts?.[h],p=z?.p;
++     if(!p||!["up","down","range","unclear"].includes(z.view)||!["up","down","range"].every(q=>Number.isFinite(p[q])&&p[q]>=0&&p[q]<=1))return [];
++     const pct=q=>(100*p[q]).toFixed(0)+"%";
++     return [h+"m "+z.view.toUpperCase()+" · Up "+pct("up")+" / Down "+pct("down")+" / Range "+pct("range")];
++   });
++   return deskAnswer("NIFTY forecast · "+deskIST(f.as_of),(rows.length?rows.join("\n"):"No usable horizon right now.")+"\nExperimental direction forecast. It does not drive orders.","brain");
++ }
++ if(k==="audit"){
++   const a=await deskSnapshot("audit"),w=a?.workflow;
++   if(!deskRecent(a?.as_of,100000)||w?.mode!=="shadow_only"||w.execution_allowed!==false||w.audit!=="recorded"||!Number.isInteger(w.logged_cycles_today))return deskAnswer("V2 audit","No fresh confirmed audit cycle is available.","brain","amber");
++   return deskAnswer("V2 audit · "+deskIST(a.as_of),w.logged_cycles_today+" shadow cycles logged today. Latest risk: "+(w.risk==="WAIT"?"WAIT":"not confirmed")+". No V2 fill or option P&L.","brain");
++ }
++ if(k==="changed"){
++   const d=typeof D==="undefined"?null:D, now=Date.parse(d?.asof);
++   if(!deskRecent(d?.asof,120000)||!d?.trend?.available)return deskAnswer("What changed","Current trend data is not fresh enough to report the last 15 minutes.","status","amber");
++   const last=new Date(now+19800000),minute=last.getUTCHours()*60+last.getUTCMinutes();
++   const ev=(Array.isArray(d.trend.events)?d.trend.events:[]).filter(x=>{
++     const m=/^(\d{2}):(\d{2})$/.exec(x.at||"");if(!m)return false;const age=minute-(+m[1]*60+ +m[2]);return age>=0&&age<=15;
++   }).sort((a,b)=>a.at.localeCompare(b.at)).slice(-5);
++   const names={fast:"3m",main:"5m",big:"15m"};
++   return deskAnswer("Last 15 minutes · "+deskIST(d.asof),ev.length?ev.map(x=>x.at+" · "+(names[x.tf]||"Trend")+" "+String(x.kind||"change").slice(0,32)+(x.why?" · "+String(x.why).slice(0,120):"")).join("\n"):"No recorded trend changes in this window.","status");
++ }
++ const p=await deskSnapshot("paper"),ok=deskPaperOK(p);
++ if(k==="paper"){
++   if(!ok)return deskAnswer("V2 paper readiness","No fresh admission status is available. No fill can be verified here.","paper","amber");
++   const reasons=deskWaitReasons(p);
++   return deskAnswer("V2 paper admission · "+deskIST(p.as_of),"No verified V2 fills or P&L. Existing paper books are separate."+(reasons.length?"\nStill required:\n• "+reasons.join("\n• "):""),"paper","amber");
++ }
++ const side=k==="call"?"CE":"PE",name=k==="call"?"Call Bot":"Put Bot";
++ const d=typeof D==="undefined"?null:D;
++ const trend=deskRecent(d?.asof,120000)&&d?.trend?.available?d.trend.bots?.[side]:null;
++ const n=ok?p.current_candidates_by_side?.[side]:null;
++ const parts=[];
++ if(Number.isInteger(n)&&n>=0)parts.push(n===0?"V2: no entry candidate in the latest check.":"V2: "+n+" candidate"+(n===1?"":"s")+" held at paper admission — no verified fill.");
++ else parts.push("No fresh V2 admission status.");
++ if(trend&&typeof trend.state==="string"){
++   parts.push("Current desk bot trend: "+trend.state.slice(0,24)+(trend.text?" · "+String(trend.text).slice(0,180):"")+". This is trend context, not an order decision.");
++ }else parts.push("Current desk bot trend is unavailable.");
++ if(Number.isInteger(n)&&n>0){const reasons=deskWaitReasons(p);if(reasons.length)parts.push("Still required: "+reasons.join("; ")+".")}
++ return deskAnswer(name+" · V2 check"+(ok?" · "+deskIST(p.source_as_of||p.as_of):""),parts.join("\n"),"brain","amber");
++}
++let deskBusy=false;
++async function deskAsk(k,text){
++ if(deskBusy||(!Object.hasOwn(deskActions,k)&&!Object.hasOwn(decisionQuestions,k)))return;
++ deskBusy=true;deskActionNote.textContent="Checking the desk…";
++ deskQuick.setAttribute("aria-busy","true");send.disabled=true;
++ try{say(text,await deskExplain(k))}
++ catch(_){say(text,deskAnswer("Desk answer unavailable","Try again when the desk is connected.","brain","amber"))}
++ finally{deskBusy=false;deskActionNote.textContent="Ask the desk · read-only";deskQuick.removeAttribute("aria-busy");send.disabled=false}
++}
++for(const [k,[ask,label]] of Object.entries(deskActions)){
++ const c=el("button","wa-chip gdv2-chat-chip",label);c.type="button";c.title=ask;c.setAttribute("aria-label",ask);c.onclick=()=>deskAsk(k,ask);if(k==="workspace")c.style.gridColumn="1 / -1";deskQuick.appendChild(c)
++}
++
+ bar.addEventListener("submit",async e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;inp.value="";
++  const intent=deskIntent(t);if(intent){await deskAsk(intent,t);return}
+   try{const a=(typeof D!=="undefined"&&D)?smartAnswer(t):null;if(a){say(t,a);return}}catch(err){}
+   send.disabled=true;
+   try{const r=await postJ("chat",{text:t,brain:"none"});if(r.q)HIST.push(r.q);if(r.a)HIST.push(r.a)}catch(err){LOCAL.push({id:"e"+Date.now(),role:"me",at:nowT(),text:t,local:true},{id:"e"+(Date.now()+1),role:"gd",at:nowT(),text:"Could not reach golddigger, try again.",local:true})}

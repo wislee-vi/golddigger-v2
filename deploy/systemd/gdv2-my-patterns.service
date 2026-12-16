@@ -1,0 +1,25 @@
+[Unit]
+Description=GoldDigger private archive-only patterns and paper replay
+[Service]
+Type=simple
+DynamicUser=yes
+SupplementaryGroups=gdv2-read
+WorkingDirectory=/srv/gdv2-research/my-patterns.1ObppZ
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/trade-execution-webhook/venv/bin/python -B -m uvicorn mount:app --fd 3 --lifespan off --no-proxy-headers --no-access-log --limit-concurrency 12 --timeout-keep-alive 3
+UMask=0077
+PrivateNetwork=yes
+IPAddressDeny=any
+RestrictAddressFamilies=AF_UNIX
+BindReadOnlyPaths=/var/lib/trade-platform/desk:/run/gdv2-patterns-input
+InaccessiblePaths=/var/lib/trade-platform
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+MemoryMax=120M

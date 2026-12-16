@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh the GoldDigger desk read-only shadow snapshot
+[Timer]
+OnCalendar=Mon..Fri *-*-* 09..15:*:00/20 Asia/Kolkata
+AccuracySec=2s
+Unit=gdv2-desk-shadow-view.service
+[Install]
+WantedBy=timers.target

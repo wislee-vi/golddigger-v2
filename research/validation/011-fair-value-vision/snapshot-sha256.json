@@ -1,0 +1,8 @@
+{
+  "VALUATION-NOTES.md": "b040dacbd3bbeceae78ca4f847c1c675fb36f59e35110c31f08f815ba17c9427",
+  "tests/test_valuation.py": "22be1d5f6344762440549e8f3f877f506d9aeb680c0b3f8b281558bb9e4384fb",
+  "valuation/__init__.py": "6810d7bbfabb747948b2e18d4fa76323b4226b740c23a4915b6b6b935a7714b1",
+  "valuation/fair_value.py": "a37e5da202c9a7a8b5cfaf5eb22c7bb17d63208b9610ebad98e4b02ddcc26189",
+  "valuation/scenarios.py": "86fff31376842757db748256a410d7ed1119148731f4498038ced331665c626e",
+  "valuation/timeframes.py": "3129cae26dc30af426c85263c12278c1ae6e17eaff3e626101b6287d647ef36d"
+}

@@ -1,0 +1,17 @@
+--- a/test_selective.py
++++ b/test_selective.py
+@@ -3,7 +3,13 @@
+  def setUp(self):
+   self.s={'side':'CE','delta':.5,'theta':-5,'iv':15,'ltp':250,'risk5_fresh':True,'state':'BUY'};self.p=risk5.plan(250,230,330,65);self.ctx={'trend5m':{'dir':1,'er':.6},'vwap_dist_atr15':.3}
+  def q(self,prior=245,books=[]):return a.qualify(self.s,self.p,self.ctx,prior,books,'2026-11-02')[0]
+- def test_valid(self):self.assertTrue(self.q())
++ def test_valid(self):
++  self.assertIsNotNone(self.p)
++  self.assertEqual(a.qualify(self.s,self.p,self.ctx,245,[],"2026-11-02"),(False,["no_hunter_signal"]))
++  self.ctx["hunter"]={"CE":{"eligible":True,"route":"expansion"}}
++  self.assertTrue(self.q())
++  self.ctx["hunter"]["CE"]["eligible"]=False
++  self.assertFalse(self.q())
+  def test_wrong_trend(self):self.ctx['trend5m']['dir']=-1;self.assertFalse(self.q())
+  def test_decay(self):self.s['theta']=-20;self.assertFalse(self.q())
+  def test_no_chase(self):self.ctx['vwap_dist_atr15']=2;self.assertFalse(self.q())

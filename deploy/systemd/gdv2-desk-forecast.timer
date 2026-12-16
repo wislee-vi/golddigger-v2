@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh NIFTY shadow forecasts during the session
+[Timer]
+OnCalendar=Mon..Fri *-*-* 09..15:00/5:12 Asia/Kolkata
+AccuracySec=2s
+Unit=gdv2-desk-forecast.service
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,9 @@
+{
+  "LEARNING-NOTES.md": "c28b4f1a3cac9ace01281f7d3f26aeb1e37cacc57c761a7a624a67217bdfecc8",
+  "learning/__init__.py": "4268503814bc055e47bb1fa27bcdc317312575f70e58b21a8926e2836cf20b04",
+  "learning/audit.py": "34faf047513f01365b91ee773fa3faa206f4a80d5ae731c20dc7fc3e88e189d5",
+  "learning/cache.py": "8b7de3d8c8bacf10374951a60e6fd8b64e70e5b54300fdb1adf289eea56fa137",
+  "learning/proposals.py": "e35ad4f5f891611ebd3e6f9872fb41af53997da0614adcf56b1cd8be14a0ce2d",
+  "learning/store.py": "719a538500650d2fc74c533b7b5ccab5b4bb442368e3251a52ed6c6bd1588f78",
+  "tests/test_learning.py": "bb11a088a02a1b29890430eea26109c2c7fd2e8e5c973cf0b8125099e24e78f0"
+}

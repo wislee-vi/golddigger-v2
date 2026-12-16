@@ -1,0 +1,25 @@
+[Unit]
+Description=GoldDigger V2 paper admission watcher (no fills, no orders)
+[Service]
+Type=oneshot
+User=gdv2-test
+Group=gdv2-test
+ExecStart=/usr/bin/python3 -B /srv/gdv2-paper-admission/paper_gate.py
+UMask=0027
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+BindReadOnlyPaths=-/var/lib/trade-platform/desk/golddigger-v2-shadow.json:/run/gdv2-paper-input/golddigger-v2-shadow.json
+ReadWritePaths=/var/lib/gdv2-paper-admission /var/www/desk-v2/handover/gdv2-paper
+InaccessiblePaths=-/opt -/var/lib/trade-platform -/var/lib/gdv2-desk-shadow-view -/var/lib/docker -/run/docker.sock -/run/dbus/system_bus_socket
+MemoryMax=64M
+CPUQuota=10%
+TimeoutStartSec=7s

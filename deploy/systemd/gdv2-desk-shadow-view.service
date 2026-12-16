@@ -1,0 +1,25 @@
+[Unit]
+Description=Publish redacted GoldDigger read-only shadow snapshot for desk
+[Service]
+Type=oneshot
+User=gdv2-test
+Group=gdv2-test
+ExecStart=/usr/bin/python3 -B /srv/gdv2-desk-shadow-view/publish.py
+UMask=0027
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+BindReadOnlyPaths=/var/lib/trade-platform/desk:/run/gdv2-shadow-input
+ReadWritePaths=/var/www/desk-v2/handover/gdv2-shadow
+InaccessiblePaths=-/opt -/var/lib/trade-platform -/var/lib/docker -/run/docker.sock -/run/dbus/system_bus_socket
+MemoryMax=80M
+CPUQuota=15%
+TimeoutStartSec=8s

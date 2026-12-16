@@ -1,0 +1,10 @@
+{
+  "RESEARCH.md": "b8da2beb1f49c901cfa8c5a0ca1e3fe5b3397a3c03a710cf9f9b79719c0b6c0e",
+  "TEST-RESULTS.txt": "d3114b376354d3c3bca2cfdc370df5042a2ea3eb626280463650021962fec12e",
+  "neural/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "neural/evidence.py": "a2084c32a179e5291b54b702f8b331277a59aa9d5201d7d87bc3941c96615919",
+  "neural/model.py": "a31e116bfac1efe9b990f6dc040fad354c5e6a5ce650fc0d30a7c1c86a49a5f5",
+  "neural/proposals.py": "eb6149bd9b8355cb534000c8e40be9a587ab6ced04a06795f6bcd2938b3a1aff",
+  "tests/test_neural.py": "fea7a0b67a0f2fa1ea76e6cb85b441901dbcf41a632cb8a7fab71d01fd5d131b",
+  "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

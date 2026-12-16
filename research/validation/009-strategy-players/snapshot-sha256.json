@@ -1,0 +1,9 @@
+{
+  "PLAYERS-NOTES.md": "d6c5ebbd0f81c81fac5b0ef4568d1e669b34b008bd844797f8f49703fa5bc32c",
+  "players/__init__.py": "833e5c38d66bca6bb8b82e325fe115fec02aa55dc402797056f5e5b314abb7bc",
+  "players/coordinator.py": "2a97805b40e98f0852ec305200f02a3c0dfd0759ec8cacc5cf7f3a3697e30fa5",
+  "players/directional.py": "98ef31c93c5ef74e37647ccaccd9bcbfc936b839a5be79c8da5c9c54eb86c58e",
+  "players/evidence.py": "d917e1f6dcb14acf02a3bdcf8692286869beafdbd905afe388b10540659c5526",
+  "players/handover.py": "d31425612b8e1377aaea5864045445cfa2bd99f48ffd55cf230813cbc24362b2",
+  "tests/test_players_v2.py": "764b95d014121b0d1f4c245a603c2365c4e010878144c55a35cf54d6b96c70e9"
+}

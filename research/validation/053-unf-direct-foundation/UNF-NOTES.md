@@ -1,0 +1,1 @@
+Direct implementation foundation only: bounded SQLite event journal, canonical UTC timestamps, idempotency, conflicting ID rejection, receipt-time replay and checksum checks. Checksums are not source authentication or tamper-proof signatures. No native ML adapters, risk decisions, production or network connectivity. Synthetic tests only. Existing failed agent attempts preserved.

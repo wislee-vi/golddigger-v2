@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh NIFTY canonical samples and finalize after session close
+[Timer]
+OnCalendar=Mon..Fri *-*-* 09..15:05/15:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 15:40:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 16:10:00 Asia/Kolkata
+AccuracySec=10s
+Persistent=yes
+Unit=gdv2-canonical-index.service
+[Install]
+WantedBy=timers.target

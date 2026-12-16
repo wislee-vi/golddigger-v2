@@ -1,0 +1,24 @@
+[Unit]
+Description=GoldDigger experimental read-only NIFTY direction forecast
+[Service]
+Type=oneshot
+User=gdv2-test
+Group=gdv2-test
+ExecStart=/usr/bin/python3 -B /srv/gdv2-desk-forecast/forecast.py
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ReadWritePaths=/var/www/desk-v2/handover/gdv2-forecast
+InaccessiblePaths=-/opt -/var/lib/trade-platform -/var/lib/dhan-token -/var/lib/docker -/run/docker.sock -/run/dbus/system_bus_socket
+MemoryMax=90M
+CPUQuota=20%
+TimeoutStartSec=12s

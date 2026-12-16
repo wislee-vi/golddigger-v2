@@ -1,0 +1,17 @@
+test_abstention (tests.test_neural.Tests.test_abstention) ... ok
+test_cost_tail_and_replay (tests.test_neural.Tests.test_cost_tail_and_replay) ... ok
+test_fidelity_and_limits (tests.test_neural.Tests.test_fidelity_and_limits) ... ok
+test_horizons (tests.test_neural.Tests.test_horizons) ... ok
+test_independent_support (tests.test_neural.Tests.test_independent_support) ... ok
+test_maturity (tests.test_neural.Tests.test_maturity) ... ok
+test_missing_and_ambiguous (tests.test_neural.Tests.test_missing_and_ambiguous) ... ok
+test_point_in_time (tests.test_neural.Tests.test_point_in_time) ... ok
+test_position_alternatives (tests.test_neural.Tests.test_position_alternatives) ... ok
+test_proposal_budget (tests.test_neural.Tests.test_proposal_budget) ... ok
+test_strict_cutoff_and_partition (tests.test_neural.Tests.test_strict_cutoff_and_partition) ... ok
+test_veto_and_identity (tests.test_neural.Tests.test_veto_and_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.030s
+
+OK

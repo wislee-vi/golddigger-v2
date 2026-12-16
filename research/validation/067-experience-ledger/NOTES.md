@@ -1,0 +1,2 @@
+# 067 — Durable experience ledger
+Reuses native journal and 066 retrospective prediction/outcome materialization. Reconciles exact prediction digest, fitted model, maturity, task and horizon; reports as-of pending and matured experience and matched comparator metrics. Restart and retry tests use disposable SQLite. Existing archive remains development-only. No training updates, execution, production changes or automatic promotion.

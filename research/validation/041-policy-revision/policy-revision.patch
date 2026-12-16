@@ -1,0 +1,358 @@
+--- a/inputs/research/golddigger-fast-model/code/selective.py
++++ b/inputs/research/golddigger-fast-model/code/selective.py
+@@ -10,7 +10,6 @@
+  if side not in ('CE','PE'):reasons.append('instrument')
+  if not p:return False,['risk_or_reward']
+  if any(t.get('status')=='open' for t in books):reasons.append('one_position_at_a_time')
+- if sum(t.get('date')==day and t.get('side')==side for t in books)>=6:reasons.append('six_entries_per_bot')
+  tr=ctx.get('trend5m') or {}; er=tr.get('er'); dist=ctx.get('vwap_dist_atr15'); delta=s.get('delta');theta=s.get('theta');iv=s.get('iv');premium=s.get('ltp');
+  if not finite(delta) or not .30<=abs(delta)<=.75 or delta*sign<=0:reasons.append('delta')
+  if not all(finite(x) for x in (theta,iv,premium)) or premium<=0 or iv<=0 or -theta/premium>.05:reasons.append('premium_decay_or_data')
+--- a/inputs/research/golddigger-risk-profiles/code/selective.py
++++ b/inputs/research/golddigger-risk-profiles/code/selective.py
+@@ -10,7 +10,6 @@
+  if side not in ('CE','PE'):reasons.append('instrument')
+  if not p:return False,['risk_or_reward']
+  if any(t.get('status')=='open' for t in books):reasons.append('one_position_at_a_time')
+- if sum(t.get('date')==day and t.get('side')==side for t in books)>=6:reasons.append('six_entries_per_bot')
+  tr=ctx.get('trend5m') or {}; er=tr.get('er'); dist=ctx.get('vwap_dist_atr15'); delta=s.get('delta');theta=s.get('theta');iv=s.get('iv');premium=s.get('ltp');
+  if not finite(delta) or not .30<=abs(delta)<=.75 or delta*sign<=0:reasons.append('delta')
+  if not all(finite(x) for x in (theta,iv,premium)) or premium<=0 or iv<=0 or -theta/premium>.05:reasons.append('premium_decay_or_data')
+--- a/inputs/research/golddigger-ten-player/code/selective.py
++++ b/inputs/research/golddigger-ten-player/code/selective.py
+@@ -10,7 +10,6 @@
+  if side not in ('CE','PE'):reasons.append('instrument')
+  if not p:return False,['risk_or_reward']
+  if any(t.get('status')=='open' for t in books):reasons.append('one_position_at_a_time')
+- if sum(t.get('date')==day and t.get('side')==side for t in books)>=6:reasons.append('six_entries_per_bot')
+  tr=ctx.get('trend5m') or {}; er=tr.get('er'); dist=ctx.get('vwap_dist_atr15'); delta=s.get('delta');theta=s.get('theta');iv=s.get('iv');premium=s.get('ltp');
+  if not finite(delta) or not .30<=abs(delta)<=.75 or delta*sign<=0:reasons.append('delta')
+  if not all(finite(x) for x in (theta,iv,premium)) or premium<=0 or iv<=0 or -theta/premium>.05:reasons.append('premium_decay_or_data')
+--- a/inputs/research/golddigger-v2-1m/code/selective.py
++++ b/inputs/research/golddigger-v2-1m/code/selective.py
+@@ -10,7 +10,6 @@
+  if side not in ('CE','PE'):reasons.append('instrument')
+  if not p:return False,['risk_or_reward']
+  if any(t.get('status')=='open' for t in books):reasons.append('one_position_at_a_time')
+- if sum(t.get('date')==day and t.get('side')==side for t in books)>=6:reasons.append('six_entries_per_bot')
+  tr=ctx.get('trend5m') or {}; er=tr.get('er'); dist=ctx.get('vwap_dist_atr15'); delta=s.get('delta');theta=s.get('theta');iv=s.get('iv');premium=s.get('ltp');
+  if not finite(delta) or not .30<=abs(delta)<=.75 or delta*sign<=0:reasons.append('delta')
+  if not all(finite(x) for x in (theta,iv,premium)) or premium<=0 or iv<=0 or -theta/premium>.05:reasons.append('premium_decay_or_data')
+--- a/inputs/wp01-reviewed/config/aggressive.yaml
++++ b/inputs/wp01-reviewed/config/aggressive.yaml
+@@ -1,7 +1,5 @@
+ starting_capital: 100000
+ max_open_positions: 1
+-max_ce_entries: 6
+-max_pe_entries: 6
+ max_losses_per_side: 2
+ ordinary_cooldown_minutes: 30
+ handover_cooldown_minutes: 15
+--- a/inputs/wp01-reviewed/config/balanced.yaml
++++ b/inputs/wp01-reviewed/config/balanced.yaml
+@@ -1,7 +1,5 @@
+ starting_capital: 100000
+ max_open_positions: 1
+-max_ce_entries: 6
+-max_pe_entries: 6
+ max_losses_per_side: 2
+ ordinary_cooldown_minutes: 30
+ handover_cooldown_minutes: 15
+--- a/inputs/wp01-reviewed/config/baseline.yaml
++++ b/inputs/wp01-reviewed/config/baseline.yaml
+@@ -1,7 +1,5 @@
+ starting_capital: 100000
+ max_open_positions: 1
+-max_ce_entries: 6
+-max_pe_entries: 6
+ max_losses_per_side: 2
+ ordinary_cooldown_minutes: 30
+ handover_cooldown_minutes: 15
+--- a/inputs/wp01-reviewed/config/conservative.yaml
++++ b/inputs/wp01-reviewed/config/conservative.yaml
+@@ -1,7 +1,5 @@
+ starting_capital: 100000
+ max_open_positions: 1
+-max_ce_entries: 6
+-max_pe_entries: 6
+ max_losses_per_side: 2
+ ordinary_cooldown_minutes: 30
+ handover_cooldown_minutes: 15
+--- a/validation/003-wp01-contracts/config/aggressive.yaml
++++ b/validation/003-wp01-contracts/config/aggressive.yaml
+@@ -1,7 +1,5 @@
+ starting_capital: 100000
+ max_open_positions: 1
+-max_ce_entries: 6
+-max_pe_entries: 6
+ max_losses_per_side: 2
+ ordinary_cooldown_minutes: 30
+ handover_cooldown_minutes: 15
+--- a/validation/003-wp01-contracts/config/balanced.yaml
++++ b/validation/003-wp01-contracts/config/balanced.yaml
+@@ -1,7 +1,5 @@
+ starting_capital: 100000
+ max_open_positions: 1
+-max_ce_entries: 6
+-max_pe_entries: 6
+ max_losses_per_side: 2
+ ordinary_cooldown_minutes: 30
+ handover_cooldown_minutes: 15
+--- a/validation/003-wp01-contracts/config/baseline.yaml
++++ b/validation/003-wp01-contracts/config/baseline.yaml
+@@ -1,7 +1,5 @@
+ starting_capital: 100000
+ max_open_positions: 1
+-max_ce_entries: 6
+-max_pe_entries: 6
+ max_losses_per_side: 2
+ ordinary_cooldown_minutes: 30
+ handover_cooldown_minutes: 15
+--- a/validation/003-wp01-contracts/config/conservative.yaml
++++ b/validation/003-wp01-contracts/config/conservative.yaml
+@@ -1,7 +1,5 @@
+ starting_capital: 100000
+ max_open_positions: 1
+-max_ce_entries: 6
+-max_pe_entries: 6
+ max_losses_per_side: 2
+ ordinary_cooldown_minutes: 30
+ handover_cooldown_minutes: 15
+--- a/validation/003-wp01-contracts/tests/test_config.py
++++ b/validation/003-wp01-contracts/tests/test_config.py
+@@ -3,8 +3,8 @@
+ import yaml
+ 
+ ROOT = Path(__file__).resolve().parents[1] / "config"
+-COMMON = dict(starting_capital=100000, max_open_positions=1, max_ce_entries=6,
+-              max_pe_entries=6, max_losses_per_side=2, ordinary_cooldown_minutes=30,
++COMMON = dict(starting_capital=100000, max_open_positions=1,
++              max_losses_per_side=2, ordinary_cooldown_minutes=30,
+               handover_cooldown_minutes=15, expiry_months_ahead=2,
+               weekly_expiries_allowed=False, averaging_down=False, stop_widening=False,
+               live_orders_enabled=False, alerts_enabled=False, astra_enabled=False,
+@@ -34,7 +34,8 @@
+ 
+     def test_invalid(self):
+         raw = (ROOT / "baseline.yaml").read_text()
+-        for change in (dict(live_orders_enabled=True), dict(max_open_positions=True),
++        for change in (dict(max_ce_entries=6), dict(max_pe_entries=6),
++                       dict(live_orders_enabled=True), dict(max_open_positions=True),
+                        dict(min_net_rr=float("nan")), dict(golden_score=75),
+                        dict(peak_drawdown_stop_pct=5), dict(research_only=False)):
+             with self.assertRaises(ValueError):
+--- a/validation/006-wp04-risk/risk/little_rat.py
++++ b/validation/006-wp04-risk/risk/little_rat.py
+@@ -12,10 +12,10 @@
+ from .state import Curve, Holding
+ 
+ PINS = {
+-    "aggressive": "769ff80d19c5aa7555b08cb0aa36bd0dced2de2f2e9a8657379f3c79e8c2dff7",
+-    "balanced": "544c9c33e2f95bca32c2e32f8996e7ec0e76d7c39e6051659836098bfc5095d7",
+-    "baseline": "efc11df87d3a00d11a21bf8e5c637f7ded62fd5e0d63e974a39c1f9d0a782095",
+-    "conservative": "f0d896d6e851793db26ac905e69b15584d99cffeafdafce13f1f9942582ae381",
++    "aggressive": "2a1cd14294f6c3dfd81e590a10e7c1b539eb099f3f91ff2a0c61bdeb00b7d4cc",
++    "balanced": "1e7c62132e96b139659ef1a21597412e3f2448c62dfae66f850463f5908e3cc7",
++    "baseline": "7c7c1e68f7fc1cb4fba429b47a99d0a3116789ef02b8094dd101d276283ecdb9",
++    "conservative": "cbc61999684ad392d7530d9208b9b0d52fbf1bf8a48467bbc6285dcb7ccfb362",
+ }
+ 
+ 
+@@ -54,8 +54,7 @@
+         months = (expiry.year - d.year) * 12 + expiry.month - d.month
+         if not 1 <= months <= p["expiry_months_ahead"]:
+             return "expiry", None
+-        if (self.entries[key] >= p["max_" + i.side.value.lower() + "_entries"]
+-                or self.losses[key] >= p["max_losses_per_side"]):
++        if self.losses[key] >= p["max_losses_per_side"]:
+             return "side_cap", None
+         if intent is not None:
+             if not (type(intent) is c.HandoverIntent and self.last_exit
+--- a/validation/009-strategy-players/players/coordinator.py
++++ b/validation/009-strategy-players/players/coordinator.py
+@@ -225,7 +225,7 @@
+             veto.append("no_fill_window")
+         if s.closed and at < s.closed + (15 if intent else 30)*MINUTE:
+             veto.append("cooldown")
+-        if s.entries[i] >= 6 or s.losses[i] >= 2 or (intent and s.switches >= 6):
++        if s.losses[i] >= 2 or (intent and s.switches >= 6):
+             veto.append("cap")
+         if leg.tail_loss > _allowance(s) or s.equity <= 0:
+             veto.append("budget")
+--- a/validation/009-strategy-players/tests/test_players_v2.py
++++ b/validation/009-strategy-players/tests/test_players_v2.py
+@@ -110,7 +110,8 @@
+                     replace(l,readings=tuple(replace(x,value=5) if x.name=="move" else x
+                                              for x in l.readings))):
+             self.assertIsNone(op.step(frame(T,bad),State()).state.reserved)
+-        for s in (State(entries=(6,0)),State(losses=(2,0)),State(daily=-9800),
++        self.assertIsNotNone(op.step(frame(T,l),State(entries=(6,0))).state.reserved)
++        for s in (State(losses=(2,0)),State(daily=-9800),
+                   State(weekly=-15000),State(equity=5000)):
+             self.assertIsNone(op.step(frame(T,l),s).state.reserved)
+         self.assertEqual(OperatorX().step(frame(T,l),State()).reasons,("risk_missing",))
+--- a/validation/006-wp04-risk/tests/test_risk.py
++++ b/validation/006-wp04-risk/tests/test_risk.py
+@@ -181,12 +181,14 @@
+         self.assertFalse(b.decide(proposal(t+1440*M),evidence(),S)[0].approved)
+         self.assertTrue(b.decide(proposal(T+7*1440*M),evidence(),S)[0].approved)
+ 
+-    def test_entry_cap_and_opposite_side(self):
++    def test_seventh_and_opposite_side(self):
+         b = book()
+         for n in range(6):
+             trade(b,T+40*n*M,px=101)
+         t = T+240*M
+-        self.assertEqual(b.decide(proposal(t),evidence(),S)[2],"side_cap")
++        decision = b.decide(proposal(t),evidence(),S)[0]
++        self.assertTrue(decision.approved)
++        b.cancel(decision.opportunity_id)
+         self.assertTrue(b.decide(proposal(t+M,PE),evidence(PE),S)[0].approved)
+ 
+     def test_peak_room(self):
+--- a/validation/026-risk-stress/tests/test_risk_stress.py
++++ b/validation/026-risk-stress/tests/test_risk_stress.py
+@@ -53,7 +53,9 @@
+         b = book()
+         for n in range(6):
+             trade(b, T+32*n*M, price=110)
+-        self.assertEqual(decide(b, T+192*M)[2], "side_cap")
++        decision = decide(b, T+192*M)[0]
++        self.assertTrue(decision.approved)
++        b.cancel(decision.opportunity_id)
+         self.assertTrue(decide(b, T+193*M, PE)[0].approved)
+ 
+     def test_cooldowns(self):
+--- a/inputs/research/golddigger-v2-1m/code/test_selective.py
++++ b/inputs/research/golddigger-v2-1m/code/test_selective.py
+@@ -1,13 +1,118 @@
+-import unittest,selective as a,risk5
++import unittest
++
++import hunter
++import intelligence
++import risk5
++import selective
++
++
++DAY = "2026-11-02"
++PASS = (True, [])
++
++
+ class Test(unittest.TestCase):
+- def setUp(self):
+-  self.s={'side':'CE','delta':.5,'theta':-5,'iv':15,'ltp':250,'risk5_fresh':True,'state':'BUY'};self.p=risk5.plan(250,230,330,65);self.ctx={'trend5m':{'dir':1,'er':.6},'vwap_dist_atr15':.3}
+- def q(self,prior=245,books=[]):return a.qualify(self.s,self.p,self.ctx,prior,books,'2026-11-02')[0]
+- def test_valid(self):self.assertTrue(self.q())
+- def test_wrong_trend(self):self.ctx['trend5m']['dir']=-1;self.assertFalse(self.q())
+- def test_decay(self):self.s['theta']=-20;self.assertFalse(self.q())
+- def test_no_chase(self):self.ctx['vwap_dist_atr15']=2;self.assertFalse(self.q())
+- def test_premium(self):self.assertFalse(self.q(255));self.assertFalse(self.q(None))
+- def test_daily(self):self.assertFalse(self.q(245,[{'date':'2026-11-02','status':'closed'}]))
+- def test_stale(self):self.s['risk5_fresh']=False;self.assertFalse(self.q())
+-if __name__=='__main__':unittest.main()
++    def setUp(self):
++        self.s = dict(side="CE", delta=.5, theta=-5, iv=15, ltp=250,
++                      risk5_fresh=True, state="BUY")
++        self.p = risk5.plan(250, 230, 330, 65)
++        self.assertIsNotNone(self.p)
++        self.ctx = dict(trend5m=dict(dir=1, er=.6), vwap_dist_atr15=.3,
++                        hunter={"CE": dict(eligible=True, route="expansion")})
++        self.assertEqual(self.q(), PASS)
++
++    def q(self, prior=245, books=()):
++        return selective.qualify(self.s, self.p, self.ctx, prior, books, DAY)
++
++    def test_valid(self):
++        evidence = self.ctx.pop("hunter")
++        self.assertEqual(self.q(), (False, ["no_hunter_signal"]))
++        self.ctx["hunter"] = evidence
++        self.assertEqual(self.q(), PASS)
++        evidence["CE"]["eligible"] = False
++        self.assertEqual(self.q(), (False, ["no_hunter_signal"]))
++
++    def test_wrong_trend(self):
++        self.ctx["trend5m"]["dir"] = -1
++        self.assertEqual(self.q(), (False, ["expansion_quality"]))
++
++    def test_decay(self):
++        self.s["theta"] = -20
++        self.assertEqual(self.q(), (False, ["premium_decay_or_data"]))
++
++    def test_stale(self):
++        self.s["risk5_fresh"] = False
++        self.assertEqual(self.q(), (False, ["stale_or_thin"]))
++
++    def test_open(self):
++        book = [dict(date=DAY, side="PE", status="closed")]
++        self.assertEqual(self.q(books=book), PASS)
++        book[0]["status"] = "open"
++        self.assertEqual(self.q(books=book), (False, ["one_position_at_a_time"]))
++
++    def select_side(self, side):
++        sign = 1 if side == "CE" else -1
++        self.s.update(side=side, delta=.5 * sign)
++        self.ctx.update(hunter={side: dict(eligible=True, route="expansion")},
++                        trend5m=dict(dir=sign, er=.6), vwap_dist_atr15=.3 * sign)
++        self.assertEqual(self.q(), PASS)
++        return sign
++
++    def test_daily(self):
++        for side, other in (("CE", "PE"), ("PE", "CE")):
++            with self.subTest(side=side):
++                self.select_side(side)
++                row = dict(date=DAY, side=side, status="closed")
++                self.assertEqual(self.q(books=[row]), PASS)
++                books = [dict(row, id=i) for i in range(5)]
++                books.extend([dict(row, side=other), dict(row, date="2026-10-30")])
++                self.assertEqual(self.q(books=books), PASS)
++                books.append(dict(row, id=5, setup="handover"))
++                self.assertEqual(self.q(books=books), PASS)
++
++    def test_opposed_distance(self):
++        for side in ("CE", "PE"):
++            with self.subTest(side=side):
++                sign = self.select_side(side)
++                self.ctx["vwap_dist_atr15"] = -.75 * sign
++                self.assertEqual(self.q(), PASS)
++                self.ctx["vwap_dist_atr15"] = -.751 * sign
++                self.assertEqual(self.q(), (False, ["opposed_vwap"]))
++
++    def test_hunter_displacement(self):
++        self.ctx["room_to_ce_wall_atr5"] = 3
++        close = [99] * 10 + [99.2, 99.4, 99.6, 99.8, 100]
++        high = [x + .1 for x in close]
++        low = [x - .1 for x in close]
++        for trough, eligible in ((96, True), (95.99, False)):
++            with self.subTest(trough=trough):
++                low[0] = trough
++                h = hunter.signal_v2(high, low, close, 1, "CE", False, self.ctx)
++                self.assertEqual(h["route"], "continuation")
++                self.assertGreaterEqual(h["score"], 75)
++                self.assertEqual(h["eligible"], eligible)
++                self.ctx["hunter"]["CE"] = h
++                self.assertEqual(self.q(), PASS if eligible else (False, ["no_hunter_signal"]))
++
++    def test_response_flags(self):
++        self.ctx.update(spot=10020, atr5_trend=10)
++        for prior, flags in ((245, []), (250, ["premium_divergence"]),
++                             (255, ["premium_divergence"])):
++            with self.subTest(prior=prior):
++                _, observed = intelligence.quality(self.s, self.ctx, prior, 10000)
++                self.assertEqual(observed, flags)
++                self.s["premium_flags"] = observed
++                self.assertEqual(self.q(prior), (not flags, flags))
++
++    # Raw inputs alone do not establish a contextual veto.
++    def test_no_chase(self):
++        self.ctx["vwap_dist_atr15"] = 2
++        self.assertEqual(self.q(), PASS)
++
++    def test_premium(self):
++        for prior in (255, None):
++            with self.subTest(prior=prior):
++                self.assertEqual(self.q(prior), PASS)
++
++
++if __name__ == "__main__":
++    unittest.main()

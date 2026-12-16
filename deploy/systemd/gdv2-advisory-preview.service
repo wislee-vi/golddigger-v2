@@ -1,0 +1,30 @@
+[Unit]
+Description=GoldDigger owner advisory preferences preview (no provider transport)
+After=network.target
+[Service]
+Type=simple
+DynamicUser=yes
+SupplementaryGroups=gdv2-read
+StateDirectory=gdv2-advisory-preview
+StateDirectoryMode=0700
+WorkingDirectory=/srv/gdv2-research/advisory-desk-deploy.udhyb4
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/trade-execution-webhook/venv/bin/python -B -m uvicorn mount:app --host 127.0.0.1 --port 18097 --lifespan off --no-proxy-headers --no-access-log --limit-concurrency 32 --timeout-keep-alive 3
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+[Install]
+WantedBy=multi-user.target

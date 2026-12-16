@@ -1,0 +1,1 @@
+Retrospective index-only label generator; existing development window, overlapping outcomes, no authenticated availability or independent holdout. Five nonroot local tests passed. No model fitting or promotion.
