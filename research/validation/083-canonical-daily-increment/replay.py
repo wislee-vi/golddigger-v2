@@ -1,0 +1,7 @@
+import sqlite3,sys,time,json,shutil
+from pathlib import Path
+from increment import BASE,ROOT,merge
+p=Path(sys.argv[1]);assert not p.exists();shutil.copyfile(BASE,p);c=sqlite3.connect(p);d='2026-12-16';ids=[r[0] for r in c.execute('select id from source where path like ?',('%/sessions/'+d+'/%',))];assert len(ids)==2;c.execute('delete from index_bars where session=?',(d,));c.execute('delete from coverage where session=?',(d,));c.executemany('delete from index_observations where source_id=?',[(x,) for x in ids]);c.executemany('delete from source where id=?',[(x,) for x in ids]);c.commit();c.close();t=time.perf_counter();r=merge(p);r['merge_seconds']=time.perf_counter()-t;assert r['minute_rows_added']==750 and r['derived_rows']==494;t=time.perf_counter();r['repeat']=merge(p);r['repeat_seconds']=time.perf_counter()-t;c=sqlite3.connect(p);a=sqlite3.connect(BASE.as_uri()+'?mode=ro',uri=True);assert c.execute('pragma quick_check').fetchone()[0]=='ok';
+for table in ('index_bars','index_observations','coverage','option_observations','derivatives_daily'):
+ assert c.execute('select count(*) from '+table).fetchone()==a.execute('select count(*) from '+table).fetchone()
+assert c.execute('select series,session,window,start,end,o,h,l,c,status from index_bars where session=? order by 1,3,4',(d,)).fetchall()==a.execute('select series,session,window,start,end,o,h,l,c,status from index_bars where session=? order by 1,3,4',(d,)).fetchall();r['latest_session_value_parity']=True;r['all_table_count_parity']=True;print(json.dumps(r))

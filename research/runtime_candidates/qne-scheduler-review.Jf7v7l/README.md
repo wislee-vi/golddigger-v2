@@ -1,0 +1,3 @@
+# Staged research-only wiring, not installed
+The existing archive timer remains the only clock. The staged Wants drop-in can activate the independent, network-denied QNE handoff once installation is approved. The archive is not made to depend on handoff success. The handoff refuses stale, partial, and failed merges, seals the candidate hashes, and holds a consumer-specific nonblocking lock. The stage grants no provider, broker, or trading authority.
+No unit or drop-in in this directory is installed. Before release, review signatures and a clean market-session run. Rollback of later installation: remove the archive's 90-research-handoff.conf and the optional static unit, reload units, retain evidence. Do not modify the archive timer or trade services.
